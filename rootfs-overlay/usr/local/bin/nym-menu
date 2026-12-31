@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# nym-menu — Interactive Rofi pentesting hub for NYMSec OS
+
+set -euo pipefail
+
+entries=(
+  "Launch Burp Suite Community"
+  "Launch Ghidra"
+  "Launch Wireshark"
+  "Launch Metasploit Console"
+  "Launch Firefox ESR"
+  "Services Status (nym-svc)"
+  "Start MSF DB (postgresql)"
+  "Stop MSF DB (postgresql)"
+  "Toggle Tor (proxychains4)"
+  "OpSec Status (nym-opsec)"
+  "Installed Tools (nym-tools)"
+  "Cheat Sheet"
+)
+
+choice="$(printf '%s\n' "${entries[@]}" | rofi -dmenu -i -p "NYMSec")" || exit 0
+
+case "${choice}" in
+  "Launch Burp Suite Community") exec burpsuite ;;
+  "Launch Ghidra")               exec /usr/local/bin/ghidra ;;
+  "Launch Wireshark")            exec wireshark ;;
+  "Launch Metasploit Console") exec xfce4-terminal -e "msfconsole -q" ;;
+  "Launch Firefox ESR")          exec firefox-esr ;;
+  "Services Status (nym-svc)")   exec xfce4-terminal -e "sh -c 'nym-svc status; echo; read -r -p \"Press Enter...\" _'" ;;
+  "Start MSF DB (postgresql)")   nym-svc start msf-db && notify-send "NYMSec" "msf-db started" ;;
+  "Stop MSF DB (postgresql)")    nym-svc stop msf-db && notify-send "NYMSec" "msf-db stopped" ;;
+  "Toggle Tor (proxychains4)")
+    if systemctl is-active --quiet tor.service; then
+      nym-opsec tor-route off && notify-send "NYMSec" "Tor stopped"
+    else
+      nym-opsec tor-route on && notify-send "NYMSec" "Tor started (127.0.0.1:9050)"
+    fi
+    ;;
+  "OpSec Status (nym-opsec)")    exec xfce4-terminal -e "sh -c 'nym-opsec status; echo; read -r -p \"Press Enter...\" _'" ;;
+  "Installed Tools (nym-tools)") exec xfce4-terminal -e "sh -c 'nym-tools list; read -r -p \"Press Enter...\" _'" ;;
+  "Cheat Sheet")                 exec xfce4-terminal --title="NYMSec Cheat Sheet" -e "sh -c 'nym-cheatsheet; read -r _'" ;;
+esac

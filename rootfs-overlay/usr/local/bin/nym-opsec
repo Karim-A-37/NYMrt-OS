@@ -1,0 +1,108 @@
+#!/usr/bin/env bash
+# nym-opsec — On-demand OpSec utilities (MAC spoof, VPN + nftables killswitch, Tor)
+
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+Usage: nym-opsec <command> [args...]
+
+Commands:
+  mac <iface>                  Randomize MAC address on interface
+  vpn <file.ovpn|wg.conf> [--killswitch]
+                               Start OpenVPN or WireGuard (optional nftables killswitch)
+  killswitch off               Remove NYMSec nftables killswitch table
+  tor-route <on|off>           Toggle local Tor service for proxychains4
+  status                       Show current IP, MAC, VPN, Tor & killswitch state
+EOF
+}
+
+apply_killswitch() {
+  local remote_ip="${1:-}"
+  sudo nft delete table inet nymsec_killswitch 2>/dev/null || true
+  sudo nft -f - <<EOF
+table inet nymsec_killswitch {
+  chain output {
+    type filter hook output priority 0; policy drop;
+    oifname "lo" accept
+    ct state established,related accept
+    oifname { "tun0", "tun1", "wg0" } accept
+    ip daddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8 } accept
+    udp dport { 53, 67, 68, 1194, 51820 } accept
+    ${remote_ip:+ip daddr ${remote_ip} accept}
+  }
+}
+EOF
+  echo "[OK] nftables killswitch enabled (table: inet nymsec_killswitch)"
+}
+
+cmd="${1:-status}"
+shift || true
+
+case "${cmd}" in
+  mac)
+    iface="${1:-}"
+    [[ -n "${iface}" ]] || { echo "Usage: nym-opsec mac <iface>" >&2; exit 1; }
+    sudo ip link set dev "${iface}" down
+    sudo macchanger -r "${iface}"
+    sudo ip link set dev "${iface}" up
+    ;;
+  vpn)
+    cfg="${1:-}"
+    ks="${2:-}"
+    [[ -f "${cfg}" ]] || { echo "VPN config not found: ${cfg}" >&2; exit 1; }
+    if [[ "${cfg}" == *.conf ]]; then
+      if [[ "${ks}" == "--killswitch" ]]; then
+        ep="$(awk -F'[ =:]+' '/^Endpoint/{print $2; exit}' "${cfg}" || true)"
+        apply_killswitch "${ep}"
+      fi
+      sudo wg-quick up "${cfg}"
+    else
+      if [[ "${ks}" == "--killswitch" ]]; then
+        ep="$(awk '/^remote /{print $2; exit}' "${cfg}" || true)"
+        apply_killswitch "${ep}"
+      fi
+      sudo openvpn --config "${cfg}" --daemon --log /tmp/nym-openvpn.log
+      echo "[OK] OpenVPN launched in background (log: /tmp/nym-openvpn.log)"
+    fi
+    ;;
+  killswitch)
+    sub="${1:-off}"
+    if [[ "${sub}" == "off" ]]; then
+      sudo nft delete table inet nymsec_killswitch 2>/dev/null || true
+      echo "[OK] nftables killswitch removed"
+    else
+      apply_killswitch "${1:-}"
+    fi
+    ;;
+  tor-route)
+    sub="${1:-on}"
+    if [[ "${sub}" == "on" ]]; then
+      sudo systemctl unmask tor.service >/dev/null 2>&1 || true
+      sudo systemctl start tor.service
+      echo "[OK] Tor running on 127.0.0.1:9050 — use: proxychains4 <cmd>"
+    else
+      sudo systemctl stop tor.service
+      echo "[OK] Tor stopped"
+    fi
+    ;;
+  status)
+    echo "=== Network Interfaces ==="
+    ip -4 -brief addr show
+    echo
+    echo "=== Killswitch ==="
+    if sudo nft list table inet nymsec_killswitch >/dev/null 2>&1; then
+      echo "ENABLED (inet nymsec_killswitch)"
+    else
+      echo "disabled"
+    fi
+    echo
+    echo "=== Tor ==="
+    systemctl is-active tor.service 2>/dev/null || echo "inactive"
+    ;;
+  -h|--help|help)
+    usage
+    ;;
+  *)
+    usage; exit 1 ;;
+esac

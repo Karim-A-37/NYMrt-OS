@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# nym-install — Fast, safe interactive CLI installer for NYMSec Live ISO -> Disk
+
+set -euo pipefail
+
+if [[ "${EUID:-$(id -u)}" -ne 0 ]]; then
+  echo "Run as root: sudo nym-install" >&2
+  exit 1
+fi
+
+echo "=== NYMSec OS Disk Installer ==="
+echo "Available block devices:"
+lsblk -d -o NAME,SIZE,MODEL,TYPE | grep -E "NAME|disk"
+echo
+read -r -p "Target disk (e.g. /dev/sda): " DISK
+[[ -b "${DISK}" ]] || { echo "Error: ${DISK} is not a valid block device." >&2; exit 1; }
+
+echo "WARNING: ALL DATA on ${DISK} will be ERASED!"
+read -r -p "Type YES to confirm: " CONFIRM
+[[ "${CONFIRM}" == "YES" ]] || { echo "Aborted."; exit 0; }
+
+if [[ "${DISK}" == *nvme* || "${DISK}" == *mmcblk* ]]; then
+  P_EFI="${DISK}p2"
+  P_ROOT="${DISK}p3"
+else
+  P_EFI="${DISK}2"
+  P_ROOT="${DISK}3"
+fi
+
+echo "[1/5] Partitioning ${DISK} (GPT: BIOS + UEFI + ext4)..."
+parted -s "${DISK}" mklabel gpt \
+  mkpart bios_grub 1MiB 2MiB \
+  set 1 bios_grub on \
+  mkpart ESP fat32 2MiB 258MiB \
+  set 2 esp on \
+  mkpart primary ext4 258MiB 100%
+
+udevadm settle
+mkfs.vfat -F32 "${P_EFI}"
+mkfs.ext4 -F -L NYMSEC_ROOT "${P_ROOT}"
+
+MNT="/mnt/nymsec-install"
+mkdir -p "${MNT}"
+mount "${P_ROOT}" "${MNT}"
+mkdir -p "${MNT}/boot/efi"
+mount "${P_EFI}" "${MNT}/boot/efi"
+
+trap 'umount -lf "${MNT}/boot/efi" "${MNT}/dev/pts" "${MNT}/dev" "${MNT}/proc" "${MNT}/sys" "${MNT}/run" "${MNT}" 2>/dev/null || true' EXIT
+
+echo "[2/5] Copying NYMSec filesystem (this takes a few minutes)..."
+rsync -aHAX --numeric-ids --info=progress2 \
+  --exclude='/dev/*' --exclude='/proc/*' --exclude='/sys/*' \
+  --exclude='/tmp/*' --exclude='/run/*' --exclude='/mnt/*' \
+  --exclude='/media/*' --exclude='/lost+found' \
+  --exclude='/lib/live/*' --exclude='/usr/lib/live/*' \
+  / "${MNT}/"
+
+mkdir -p "${MNT}"/{dev,proc,sys,tmp,run,mnt,media}
+chmod 1777 "${MNT}/tmp"
+
+echo "[3/5] Writing /etc/fstab..."
+ROOT_UUID="$(blkid -s UUID -o value "${P_ROOT}")"
+EFI_UUID="$(blkid -s UUID -o value "${P_EFI}")"
+cat > "${MNT}/etc/fstab" <<EOF
+UUID=${ROOT_UUID}  /          ext4  defaults,noatime,commit=60,errors=remount-ro  0  1
+UUID=${EFI_UUID}   /boot/efi  vfat  umask=0077                                    0  2
+EOF
+
+echo "[4/5] Installing BIOS + UEFI GRUB bootloader..."
+mount --bind /dev "${MNT}/dev"
+mount --bind /dev/pts "${MNT}/dev/pts"
+mount -t proc proc "${MNT}/proc"
+mount -t sysfs sysfs "${MNT}/sys"
+mount -t tmpfs tmpfs "${MNT}/run"
+
+chroot "${MNT}" grub-install --target=i386-pc "${DISK}"
+chroot "${MNT}" grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=NYMSec --no-nvram --removable
+chroot "${MNT}" update-grub
+
+echo "[5/5] Finalizing..."
+chroot "${MNT}" apt-get purge -y live-boot live-boot-initramfs-tools >/dev/null 2>&1 || true
+chroot "${MNT}" update-initramfs -u -k all || true
+
+echo "[OK] NYMSec OS installed to ${DISK}! Remove the ISO and reboot."

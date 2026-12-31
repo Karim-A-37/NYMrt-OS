@@ -1,0 +1,17 @@
+# NYMSec OS — Wireless & Hardware Pentesting tools (Debian APT)
+aircrack-ng
+wifite
+hcxdumptool
+hcxtools
+reaver
+pixiewps
+iw
+wireless-tools
+wpasupplicant
+hostapd
+usbutils
+picocom
+minicom
+bluez
+bluez-tools
+macchanger

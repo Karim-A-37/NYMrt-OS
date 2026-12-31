@@ -1,0 +1,11 @@
+# NYMSec OS — Active Directory & Internal Network tools (Debian APT)
+# evil-winrm (gem), netexec, bloodhound, certipy-ad, coercer, kerbrute are installed by scripts/04-install-tools.sh
+krb5-user
+ldap-utils
+samba-common-bin
+freerdp3-x11
+rdesktop
+python3-ldap3
+python3-scapy
+python3-impacket
+impacket-scripts

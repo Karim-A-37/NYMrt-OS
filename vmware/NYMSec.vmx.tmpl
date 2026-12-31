@@ -1,0 +1,49 @@
+.encoding = "UTF-8"
+config.version = "8"
+virtualHW.version = "20"
+displayName = "__OS_NAME__"
+guestOS = "debian12-64"
+firmware = "efi"
+
+memsize = "__VM_RAM_MB__"
+numvcpus = "__VM_VCPUS__"
+cpuid.coresPerSocket = "__VM_VCPUS__"
+
+pciBridge0.present = "TRUE"
+pciBridge4.present = "TRUE"
+pciBridge4.virtualDev = "pcieRootPort"
+pciBridge4.functions = "8"
+
+scsi0.present = "TRUE"
+scsi0.virtualDev = "pvscsi"
+scsi0:0.present = "TRUE"
+scsi0:0.fileName = "__VMDK_FILE__"
+scsi0:0.deviceType = "scsi-hardDisk"
+
+ethernet0.present = "TRUE"
+ethernet0.virtualDev = "vmxnet3"
+ethernet0.connectionType = "nat"
+ethernet0.addressType = "generated"
+
+usb.present = "TRUE"
+ehci.present = "TRUE"
+usb_xhci.present = "TRUE"
+
+sound.present = "TRUE"
+sound.virtualDev = "hdaudio"
+sound.autoDetect = "TRUE"
+
+svga.autodetect = "TRUE"
+svga.graphicsMemoryKB = "262144"
+mks.enable3d = "FALSE"
+
+# VMware guest integration (clipboard, drag-and-drop, shared folders)
+isolation.tools.copy.disable = "FALSE"
+isolation.tools.paste.disable = "FALSE"
+isolation.tools.dnd.disable = "FALSE"
+isolation.tools.hgfs.disable = "FALSE"
+sharedFolder.maxNum = "1"
+tools.syncTime = "TRUE"
+powerType.powerOff = "soft"
+powerType.reset = "soft"
+powerType.suspend = "soft"

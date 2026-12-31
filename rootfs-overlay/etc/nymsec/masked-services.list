@@ -1,0 +1,15 @@
+# Services disabled/masked at boot so NYMSec stays ultra-fast (<250 MB idle RAM)
+# Start heavy pentest services on demand via: nym-svc start <service>
+postgresql.service
+tor.service
+ssh.service
+bluetooth.service
+avahi-daemon.service
+avahi-daemon.socket
+cups.service
+cups.socket
+cups-browsed.service
+ModemManager.service
+apt-daily.timer
+apt-daily-upgrade.timer
+systemd-networkd-wait-online.service

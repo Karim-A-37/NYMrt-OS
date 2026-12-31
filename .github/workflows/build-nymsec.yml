@@ -1,0 +1,153 @@
+name: Build NYMSec OS
+
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: "Tooling profile (full = all offline pentest tools, minimal = fast smoke test)"
+        required: true
+        default: "full"
+        type: choice
+        options:
+          - full
+          - minimal
+      kernel:
+        description: "Kernel mode (custom = VMware-tuned 6.12 LTS, prebuilt = XanMod fast build)"
+        required: true
+        default: "custom"
+        type: choice
+        options:
+          - custom
+          - prebuilt
+      target:
+        description: "Output target"
+        required: true
+        default: "all"
+        type: choice
+        options:
+          - all
+          - vmdk
+          - iso
+      publish_release:
+        description: "Publish split archives & SHA256SUMS to a GitHub Release"
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  build-kernel:
+    if: ${{ inputs.kernel == 'custom' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Free runner disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL || true
+          df -h
+
+      - name: Cache custom kernel .deb packages
+        id: kernel-cache
+        uses: actions/cache@v4
+        with:
+          path: build/cache/kernel
+          key: nymsec-kernel-${{ hashFiles('config/build.env', 'kernel/nymsec-vmware.config') }}
+
+      - name: Install kernel build dependencies
+        if: steps.kernel-cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            bc bison build-essential cpio curl debhelper dpkg-dev flex \
+            libelf-dev libncurses-dev libssl-dev lz4 python3 rsync xz-utils zstd
+
+      - name: Build custom VMware-tuned Linux kernel
+        if: steps.kernel-cache.outputs.cache-hit != 'true'
+        run: |
+          chmod +x kernel/build-kernel.sh scripts/*.sh
+          ./kernel/build-kernel.sh --jobs "$(nproc)"
+
+      - name: Upload kernel .deb artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nymsec-kernel-debs
+          path: build/cache/kernel/*
+          retention-days: 7
+
+  build-os:
+    needs: [build-kernel]
+    if: always() && (needs.build-kernel.result == 'success' || needs.build-kernel.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Free runner disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL || true
+          df -h
+
+      - name: Install OS image build dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            debootstrap dosfstools e2fsprogs grub-efi-amd64-bin grub-pc-bin \
+            grub2-common mtools parted qemu-utils rsync squashfs-tools xorriso zstd
+
+      - name: Download cached kernel .deb packages
+        if: ${{ inputs.kernel == 'custom' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: nymsec-kernel-debs
+          path: build/cache/kernel
+
+      - name: Run NYMSec build pipeline
+        run: |
+          chmod +x build.sh kernel/*.sh scripts/*.sh
+          sudo ./build.sh \
+            --profile "${{ inputs.profile }}" \
+            --kernel "${{ inputs.kernel }}" \
+            --target "${{ inputs.target }}" \
+            --jobs "$(nproc)"
+
+      - name: Verify build output
+        run: |
+          sudo ./scripts/verify-build.sh "${{ inputs.target }}"
+
+      - name: Compress and split large release archives
+        run: |
+          mkdir -p release-dist
+          if [[ -f output/vmware/NYMSec.vmdk ]]; then
+            zstd -T0 -6 output/vmware/NYMSec.vmdk -o release-dist/NYMSec.vmdk.zst
+            cp output/vmware/NYMSec.vmx release-dist/NYMSec.vmx
+          fi
+          if [[ -f output/iso/NYMSec.iso ]]; then
+            zstd -T0 -6 output/iso/NYMSec.iso -o release-dist/NYMSec.iso.zst
+          fi
+          cd release-dist
+          sha256sum *.zst $(test -f NYMSec.vmx && echo NYMSec.vmx) > SHA256SUMS
+          for f in *.zst; do
+            [[ -f "$f" ]] || continue
+            size_mb="$(du -m "$f" | awk '{print $1}')"
+            if (( size_mb > 1800 )); then
+              split -b 1800M -d -a 2 "$f" "${f}.part"
+              rm -f "$f"
+            fi
+          done
+          ls -lh
+
+      - name: Publish GitHub Release
+        if: ${{ inputs.publish_release }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="nymsec-${{ inputs.profile }}-${{ github.run_number }}"
+          gh release create "$TAG" release-dist/* \
+            --title "NYMSec OS (${{ inputs.profile }} / ${{ inputs.kernel }}) #${{ github.run_number }}" \
+            --notes "Automated NYMSec OS build (profile: ${{ inputs.profile }}, kernel: ${{ inputs.kernel }}, target: ${{ inputs.target }}). Use \`windows\\reassemble.ps1\` on Windows if archives are split."

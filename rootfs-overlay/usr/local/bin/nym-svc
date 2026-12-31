@@ -1,0 +1,124 @@
+#!/usr/bin/env bash
+# nym-svc — Start, stop, and inspect on-demand NYMSec pentest services (all OFF at boot)
+
+set -euo pipefail
+
+RUN_DIR="/tmp/nym-svc"
+mkdir -p "${RUN_DIR}"
+
+usage() {
+  cat <<'EOF'
+Usage: nym-svc <action> [service] [args...]
+
+Actions:
+  start  <msf-db|ssh|tor|bluetooth|http|smb>
+  stop   <msf-db|ssh|tor|bluetooth|http|smb>
+  status
+
+Examples:
+  nym-svc start msf-db
+  nym-svc start http 8080 ./loot
+  nym-svc start smb share ./loot
+  nym-svc stop http
+  nym-svc status
+EOF
+}
+
+check_unit() {
+  local unit="$1"
+  if systemctl is-active --quiet "${unit}" 2>/dev/null; then
+    echo "active"
+  else
+    echo "stopped"
+  fi
+}
+
+check_pid() {
+  local name="$1"
+  local pf="${RUN_DIR}/${name}.pid"
+  if [[ -f "${pf}" ]] && kill -0 "$(cat "${pf}")" 2>/dev/null; then
+    echo "active (pid $(cat "${pf}"))"
+  else
+    rm -f "${pf}"
+    echo "stopped"
+  fi
+}
+
+action="${1:-status}"
+service="${2:-}"
+
+case "${action}" in
+  status)
+    printf "%-14s %s\n" "msf-db/pg:"  "$(check_unit postgresql.service)"
+    printf "%-14s %s\n" "ssh:"        "$(check_unit ssh.service)"
+    printf "%-14s %s\n" "tor:"        "$(check_unit tor.service)"
+    printf "%-14s %s\n" "bluetooth:"  "$(check_unit bluetooth.service)"
+    printf "%-14s %s\n" "http:"       "$(check_pid http)"
+    printf "%-14s %s\n" "smb:"        "$(check_pid smb)"
+    ;;
+  start)
+    [[ -n "${service}" ]] || { usage; exit 1; }
+    case "${service}" in
+      msf-db|postgresql)
+        sudo systemctl unmask postgresql.service >/dev/null 2>&1 || true
+        sudo systemctl start postgresql.service
+        command -v msfdb >/dev/null 2>&1 && sudo msfdb init || true
+        echo "[OK] msf-db/postgresql started"
+        ;;
+      ssh|tor|bluetooth)
+        sudo systemctl unmask "${service}.service" >/dev/null 2>&1 || true
+        sudo systemctl start "${service}.service"
+        echo "[OK] ${service} started"
+        ;;
+      http)
+        port="${3:-8000}"
+        dir="${4:-.}"
+        [[ -d "${dir}" ]] || { echo "Directory not found: ${dir}" >&2; exit 1; }
+        nohup python3 -m http.server "${port}" --directory "${dir}" >"${RUN_DIR}/http.log" 2>&1 &
+        echo $! > "${RUN_DIR}/http.pid"
+        echo "[OK] HTTP server serving '${dir}' on port ${port} (pid $!)"
+        ;;
+      smb)
+        share="${3:-share}"
+        dir="${4:-.}"
+        [[ -d "${dir}" ]] || { echo "Directory not found: ${dir}" >&2; exit 1; }
+        command -v impacket-smbserver >/dev/null 2>&1 || { echo "impacket-smbserver not found" >&2; exit 1; }
+        nohup impacket-smbserver "${share}" "${dir}" -smb2support >"${RUN_DIR}/smb.log" 2>&1 &
+        echo $! > "${RUN_DIR}/smb.pid"
+        echo "[OK] SMB share '${share}' serving '${dir}' (pid $!)"
+        ;;
+      *)
+        echo "Unknown service: ${service}" >&2; usage; exit 1 ;;
+    esac
+    ;;
+  stop)
+    [[ -n "${service}" ]] || { usage; exit 1; }
+    case "${service}" in
+      msf-db|postgresql)
+        sudo systemctl stop postgresql.service
+        echo "[OK] msf-db/postgresql stopped"
+        ;;
+      ssh|tor|bluetooth)
+        sudo systemctl stop "${service}.service"
+        echo "[OK] ${service} stopped"
+        ;;
+      http|smb)
+        pf="${RUN_DIR}/${service}.pid"
+        if [[ -f "${pf}" ]]; then
+          kill "$(cat "${pf}")" 2>/dev/null || true
+          rm -f "${pf}"
+          echo "[OK] ${service} server stopped"
+        else
+          echo "${service} server is not running"
+        fi
+        ;;
+      *)
+        echo "Unknown service: ${service}" >&2; usage; exit 1 ;;
+    esac
+    ;;
+  -h|--help|help)
+    usage
+    ;;
+  *)
+    usage; exit 1 ;;
+esac

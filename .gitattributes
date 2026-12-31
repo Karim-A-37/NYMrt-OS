@@ -1,0 +1,26 @@
+* text=auto
+
+# Shell scripts and Linux executables
+*.sh text eol=lf
+build.sh text eol=lf
+nym-* text eol=lf
+
+# Configs, manifests, dotfiles, and templates
+*.list text eol=lf
+*.config text eol=lf
+*.conf text eol=lf
+*.rasi text eol=lf
+*.ini text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.env text eol=lf
+*.tmpl text eol=lf
+.zshrc text eol=lf
+.tmux.conf text eol=lf
+.Xresources text eol=lf
+config text eol=lf
+terminalrc text eol=lf
+
+# Windows scripts
+*.ps1 text eol=crlf

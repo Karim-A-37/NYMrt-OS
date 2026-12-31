@@ -1,0 +1,17 @@
+# Build & output artifacts
+build/
+output/
+*.iso
+*.vmdk
+*.img
+*.raw
+*.zst
+*.deb
+*.tar.*
+*.part*
+
+# Python / OS noise
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

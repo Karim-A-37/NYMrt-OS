@@ -1,0 +1,41 @@
+{
+  "policies": {
+    "DisableTelemetry": true,
+    "DisableFirefoxStudies": true,
+    "DisablePocket": true,
+    "DisableFirefoxAccounts": true,
+    "DisableFeedbackCommands": true,
+    "DontCheckDefaultBrowser": true,
+    "NoDefaultBookmarks": false,
+    "OverrideFirstRunPage": "",
+    "OverridePostUpdatePage": "",
+    "OfferToSaveLogins": false,
+    "DisplayBookmarksToolbar": "always",
+    "FirefoxHome": {
+      "Search": true,
+      "TopSites": false,
+      "SponsoredTopSites": false,
+      "Highlights": false,
+      "Pocket": false,
+      "SponsoredPocket": false,
+      "Snippets": false,
+      "Locked": false
+    },
+    "ManagedBookmarks": [
+      { "toplevel_name": "NYMSec" },
+      { "name": "Burp Cert", "url": "http://127.0.0.1:8080/cert" },
+      { "name": "HackTricks", "url": "https://book.hacktricks.xyz/" },
+      { "name": "PayloadsAllTheThings", "url": "https://github.com/swisskyrepo/PayloadsAllTheThings" },
+      { "name": "GTFOBins", "url": "https://gtfobins.github.io/" },
+      { "name": "LOLBAS", "url": "https://lolbas-project.github.io/" },
+      { "name": "CyberChef", "url": "https://gchq.github.io/CyberChef/" },
+      { "name": "RevShells", "url": "https://www.revshells.com/" }
+    ],
+    "Preferences": {
+      "browser.theme.content-theme": 0,
+      "browser.theme.toolbar-theme": 0,
+      "ui.systemUsesDarkTheme": 1,
+      "network.proxy.no_proxies_on": "localhost, 127.0.0.1"
+    }
+  }
+}

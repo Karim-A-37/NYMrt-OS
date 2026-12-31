@@ -22,7 +22,7 @@ NYMrt v2.0 combines a **Debian Minimal (`trixie`)** base, a **custom VMware-tune
 | --- | --- |
 | User / Password / Hostname | `nymrt` / `nymrt` / `nymrt` (passwordless `sudo`) |
 | Desktop | Clickable Stripped **XFCE4** (compositor off) + optional `i3wm` |
-| VMware Profile | `5120 MB` RAM, `2` vCPUs, `pvscsi`, `vmxnet3`, `EFI`, `50 GB` sparse disk |
+| VMware Profile | `5120 MB` RAM, `2` vCPUs, `pvscsi`, `vmxnet3`, `EFI`, `120 GB` sparse disk |
 
 ## Key Commands
 

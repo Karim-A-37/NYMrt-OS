@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# nym-cheatsheet — Quick terminal reference for NYMSec keybinds & CLI helpers
+# nym-cheatsheet — Quick terminal reference for NYMrt keybinds & CLI helpers
 
 set -euo pipefail
 
 cat <<'EOF'
 ================================================================
-  NYMSec OS — Quick Reference (Eye-Comfort i3wm + Pentest Suite)
+  NYMrt OS — Quick Reference (Eye-Comfort i3wm + Pentest Suite)
 ================================================================
 
 i3wm Keybindings (Mod = Super / Windows Key)
   Mod + Return          Open xfce4-terminal (pure X11)
   Mod + d               Rofi app launcher
-  Mod + p               NYMSec Pentest Hub (nym-menu)
+  Mod + p               NYMrt Pentest Hub (nym-menu)
   Mod + b               Firefox ESR (Burp cert/bookmarks ready)
   Mod + e               Thunar file manager
   Mod + Shift + q       Close focused window
@@ -22,7 +22,7 @@ i3wm Keybindings (Mod = Super / Windows Key)
   Print                 Screenshot -> ~/Pictures/screenshots/
   Mod + Shift + /       Open this cheat sheet
 
-NYMSec CLI Helpers
+NYMrt CLI Helpers
   nym-svc status                  Show on-demand service states
   nym-svc start msf-db            Start PostgreSQL + init Metasploit DB
   nym-svc start http 8080 ./dir   Serve files over HTTP
@@ -35,7 +35,7 @@ NYMSec CLI Helpers
   nym-opsec tor-route on|off      Start/stop Tor for proxychains4
   nym-target set <ip>             Set active target in prompt & i3blocks
   nym-tools [list|search|doctor]  Inspect installed pentest tools
-  nym-install                     Install NYMSec Live ISO to virtual disk
+  nym-install                     Install NYMrt Live ISO to virtual disk
 
 tmux (Prefix: Ctrl + a)
   Prefix + | / -        Split vertical / horizontal

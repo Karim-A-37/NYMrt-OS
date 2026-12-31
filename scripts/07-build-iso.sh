@@ -28,9 +28,9 @@ INITRD="$(find "${ROOTFS}/boot" -maxdepth 1 -name 'initrd.img-*' | sort -V | tai
 cp -f "${VMLINUZ}" "${ISO_WORK}/live/vmlinuz"
 cp -f "${INITRD}" "${ISO_WORK}/live/initrd.img"
 
-log_info "Compressing squashfs with zstd (level 12)..."
+log_info "Compressing squashfs with zstd (level 15, 1M blocks)..."
 mksquashfs "${ROOTFS}" "${ISO_WORK}/live/filesystem.squashfs" \
-  -comp zstd -Xcompression-level 12 \
+  -b 1M -comp zstd -Xcompression-level 15 \
   -e boot proc sys dev run tmp var/cache/apt/archives
 
 cat > "${ISO_WORK}/boot/grub/grub.cfg" <<EOF
@@ -54,7 +54,7 @@ menuentry "${OS_NAME} Live (Safe Graphics / nomodeset)" {
 EOF
 
 log_step "Generating hybrid BIOS+UEFI ISO (${OUT_DIR}/${OS_NAME}.iso)"
-grub-mkrescue -o "${OUT_DIR}/${OS_NAME}.iso" "${ISO_WORK}" -- -volid "${OS_NAME}"
+grub-mkrescue -o "${OUT_DIR}/${OS_NAME}.iso" "${ISO_WORK}" -- -volid "${OS_NAME}" -iso-level 3
 
 (
   cd "${OUT_DIR}"

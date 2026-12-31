@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# nym-svc — Start, stop, and inspect on-demand NYMSec pentest services (all OFF at boot)
+# nym-svc — Start, stop, and inspect on-demand NYMrt pentest services (all OFF at boot)
 
 set -euo pipefail
 

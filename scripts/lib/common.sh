@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Shared helper library for NYMSec OS build scripts
+# Shared helper library for NYMrt OS build scripts
 
 set -euo pipefail
 
@@ -66,31 +66,31 @@ retry_cmd() {
 }
 
 # Cleanup tracking for chroot bind mounts and loop devices
-_NYMSEC_MOUNTED_ROOTFS=()
-_NYMSEC_LOOP_DEVS=()
-_NYMSEC_MOUNT_DIRS=()
+_NYMRT_MOUNTED_ROOTFS=()
+_NYMRT_LOOP_DEVS=()
+_NYMRT_MOUNT_DIRS=()
 
 register_chroot_cleanup() {
   local rootfs="$1"
-  _NYMSEC_MOUNTED_ROOTFS+=("${rootfs}")
+  _NYMRT_MOUNTED_ROOTFS+=("${rootfs}")
 }
 
 register_loop_cleanup() {
   local dev="$1"
-  _NYMSEC_LOOP_DEVS+=("${dev}")
+  _NYMRT_LOOP_DEVS+=("${dev}")
 }
 
 register_mount_cleanup() {
   local mnt="$1"
-  _NYMSEC_MOUNT_DIRS+=("${mnt}")
+  _NYMRT_MOUNT_DIRS+=("${mnt}")
 }
 
 cleanup_all() {
   local i mnt rootfs dev
   # Unmount tracked generic mount dirs in reverse order
-  if (( ${#_NYMSEC_MOUNT_DIRS[@]} > 0 )); then
-    for (( i=${#_NYMSEC_MOUNT_DIRS[@]}-1; i>=0; i-- )); do
-      mnt="${_NYMSEC_MOUNT_DIRS[i]}"
+  if (( ${#_NYMRT_MOUNT_DIRS[@]} > 0 )); then
+    for (( i=${#_NYMRT_MOUNT_DIRS[@]}-1; i>=0; i-- )); do
+      mnt="${_NYMRT_MOUNT_DIRS[i]}"
       if mountpoint -q "${mnt}" 2>/dev/null; then
         umount -lf "${mnt}" 2>/dev/null || true
       fi
@@ -98,17 +98,17 @@ cleanup_all() {
   fi
 
   # Unmount tracked chroots in reverse order
-  if (( ${#_NYMSEC_MOUNTED_ROOTFS[@]} > 0 )); then
-    for (( i=${#_NYMSEC_MOUNTED_ROOTFS[@]}-1; i>=0; i-- )); do
-      rootfs="${_NYMSEC_MOUNTED_ROOTFS[i]}"
+  if (( ${#_NYMRT_MOUNTED_ROOTFS[@]} > 0 )); then
+    for (( i=${#_NYMRT_MOUNTED_ROOTFS[@]}-1; i>=0; i-- )); do
+      rootfs="${_NYMRT_MOUNTED_ROOTFS[i]}"
       umount_chroot "${rootfs}" || true
     done
   fi
 
   # Detach tracked loop devices in reverse order
-  if (( ${#_NYMSEC_LOOP_DEVS[@]} > 0 )); then
-    for (( i=${#_NYMSEC_LOOP_DEVS[@]}-1; i>=0; i-- )); do
-      dev="${_NYMSEC_LOOP_DEVS[i]}"
+  if (( ${#_NYMRT_LOOP_DEVS[@]} > 0 )); then
+    for (( i=${#_NYMRT_LOOP_DEVS[@]}-1; i>=0; i-- )); do
+      dev="${_NYMRT_LOOP_DEVS[i]}"
       if [[ -b "${dev}" ]]; then
         losetup -d "${dev}" 2>/dev/null || true
       fi

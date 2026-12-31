@@ -42,7 +42,7 @@ run_in_chroot "${ROOTFS}" env GHIDRA_VERSION="${GHIDRA_VERSION}" bash -c '
   set -uo pipefail
   export GOPATH=/tmp/gopath GOBIN=/usr/local/bin GOCACHE=/tmp/gocache
   export PIPX_HOME=/opt/pipx PIPX_BIN_DIR=/usr/local/bin
-  mkdir -p "$GOPATH" "$GOBIN" "$PIPX_HOME" /opt/nymsec/ligolo-ng /opt/nymsec/peass /usr/share/wordlists
+  mkdir -p "$GOPATH" "$GOBIN" "$PIPX_HOME" /opt/nymrt/ligolo-ng /opt/nymrt/peass /usr/share/wordlists
 
   echo "[1/7] Installing Go pentest tools..."
   GO_PKGS=(
@@ -64,7 +64,7 @@ run_in_chroot "${ROOTFS}" env GHIDRA_VERSION="${GHIDRA_VERSION}" bash -c '
     go install "$pkg" || echo "[WARN] go install failed: $pkg"
   done
   [[ -x /usr/local/bin/proxy ]] && mv -f /usr/local/bin/proxy /usr/local/bin/ligolo-proxy
-  [[ -x /usr/local/bin/agent ]] && mv -f /usr/local/bin/agent /opt/nymsec/ligolo-ng/agent-linux
+  [[ -x /usr/local/bin/agent ]] && mv -f /usr/local/bin/agent /opt/nymrt/ligolo-ng/agent-linux
   command -v nuclei >/dev/null 2>&1 && nuclei -update-templates || true
   rm -rf "$GOPATH" "$GOCACHE"
 
@@ -104,9 +104,9 @@ exec python3 /opt/Responder/Responder.py "$@"
 WRAP
     chmod 0755 /usr/local/bin/responder
   fi
-  curl -fsSL -o /opt/nymsec/peass/linpeas.sh https://github.com/peass-ng/PEASS-ng/releases/latest/download/linpeas.sh || true
-  curl -fsSL -o /opt/nymsec/peass/winPEASx64.exe https://github.com/peass-ng/PEASS-ng/releases/latest/download/winPEASx64.exe || true
-  chmod 0755 /opt/nymsec/peass/linpeas.sh 2>/dev/null || true
+  curl -fsSL -o /opt/nymrt/peass/linpeas.sh https://github.com/peass-ng/PEASS-ng/releases/latest/download/linpeas.sh || true
+  curl -fsSL -o /opt/nymrt/peass/winPEASx64.exe https://github.com/peass-ng/PEASS-ng/releases/latest/download/winPEASx64.exe || true
+  chmod 0755 /opt/nymrt/peass/linpeas.sh 2>/dev/null || true
 
   if [[ ! -d /usr/share/wordlists/seclists ]]; then
     git clone --depth 1 https://github.com/danielmiessler/SecLists.git /usr/share/wordlists/seclists || true

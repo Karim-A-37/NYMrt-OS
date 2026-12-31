@@ -1,10 +1,10 @@
 
-  _   ___   ____  __ ____
- | \ | \ \ / /  \/  / ___|  ___  ___
- |  \| |\ V /| |\/| \___ \ / _ \/ __|
- | |\  | | | | |  | |___) |  __/ (__
- |_| \_| |_| |_|  |_|____/ \___|\___|
+  _   ___   ____  __      _
+ | \ | \ \ / /  \/  |_ __| |_
+ |  \| |\ V /| |\/| | '__| __|
+ | |\  | | | | |  | | |  | |_
+ |_| \_| |_| |_|  |_|_|   \__|
 
- NYMSec OS — High-Speed VMware Pentesting Distribution (5 GB / 2 vCPU Tuned)
+ NYMrt OS — High-Speed VMware Red Teaming Distribution (5 GB / 2 vCPU Tuned)
  Quick commands:  nym-menu | nym-svc status | nym-opsec status | nym-target set <ip> | nym-tools | nym-cheatsheet
 

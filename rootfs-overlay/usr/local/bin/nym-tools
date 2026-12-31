@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# nym-tools — List, search, and verify installed NYMSec pentesting tools by domain
+# nym-tools — List, search, and verify installed NYMrt pentesting tools by domain
 
 set -euo pipefail
 

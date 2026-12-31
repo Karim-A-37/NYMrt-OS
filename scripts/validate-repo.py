@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static repository validator for NYMSec OS (zero external dependencies).
+"""Static repository validator for NYMrt OS (zero external dependencies).
 
 Runs cleanly on Windows Python 3 stdlib without installing anything.
 Usage:
@@ -22,7 +22,7 @@ REQUIRED_FILES = [
     "README.md",
     "build.sh",
     "config/build.env",
-    "kernel/nymsec-vmware.config",
+    "kernel/nymrt-vmware.config",
     "kernel/build-kernel.sh",
     "scripts/lib/common.sh",
     "scripts/01-bootstrap.sh",
@@ -41,11 +41,11 @@ REQUIRED_FILES = [
     "packages/06-wireless-hardware.list",
     "packages/07-reverse-pwn.list",
     "rootfs-overlay/etc/default/zramswap",
-    "rootfs-overlay/etc/sysctl.d/99-nymsec.conf",
-    "rootfs-overlay/etc/sudoers.d/nymsec",
-    "rootfs-overlay/etc/nymsec/masked-services.list",
+    "rootfs-overlay/etc/sysctl.d/99-nymrt.conf",
+    "rootfs-overlay/etc/sudoers.d/nymrt",
+    "rootfs-overlay/etc/nymrt/masked-services.list",
     "rootfs-overlay/etc/motd",
-    "rootfs-overlay/etc/lightdm/lightdm.conf.d/50-nymsec.conf",
+    "rootfs-overlay/etc/lightdm/lightdm.conf.d/50-nymrt.conf",
     "rootfs-overlay/etc/lightdm/lightdm-gtk-greeter.conf",
     "rootfs-overlay/etc/skel/.Xresources",
     "rootfs-overlay/etc/skel/.config/gtk-3.0/settings.ini",
@@ -69,9 +69,9 @@ REQUIRED_FILES = [
     "rootfs-overlay/usr/local/bin/nym-menu",
     "rootfs-overlay/usr/local/bin/nym-cheatsheet",
     "rootfs-overlay/usr/local/bin/nym-install",
-    "vmware/NYMSec.vmx.tmpl",
+    "vmware/NYMrt.vmx.tmpl",
     "windows/reassemble.ps1",
-    ".github/workflows/build-nymsec.yml",
+    ".github/workflows/build-nymrt.yml",
 ]
 
 LF_SUFFIXES = {
@@ -81,7 +81,7 @@ LF_SUFFIXES = {
 
 LF_NAMES = {
     ".zshrc", ".tmux.conf", ".Xresources", ".gdbinit",
-    "config", "terminalrc", "zramswap", "nymsec",
+    "config", "terminalrc", "zramswap", "nymrt",
 }
 
 REQUIRED_KERNEL_OPTIONS = [
@@ -124,7 +124,7 @@ def is_lf_file(path: Path) -> bool:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Validate NYMSec OS repository")
+    parser = argparse.ArgumentParser(description="Validate NYMrt OS repository")
     parser.add_argument("--fix-crlf", action="store_true", help="Convert CRLF -> LF on Linux files")
     args = parser.parse_args()
 
@@ -178,7 +178,7 @@ def main() -> int:
             errors.append(f"Missing 'set -euo pipefail': {rel}")
 
     # 5. Validate kernel config fragment (required opts + no contradictions)
-    kcfg = REPO_ROOT / "kernel/nymsec-vmware.config"
+    kcfg = REPO_ROOT / "kernel/nymrt-vmware.config"
     if kcfg.is_file():
         ktext = kcfg.read_text(encoding="utf-8")
         seen: dict[str, str] = {}
@@ -204,17 +204,17 @@ def main() -> int:
     benv = REPO_ROOT / "config/build.env"
     if benv.is_file():
         bt = benv.read_text(encoding="utf-8")
-        for expected in ['OS_NAME="NYMSec"', 'VM_RAM_MB="5120"', 'VM_VCPUS="2"']:
+        for expected in ['OS_NAME="NYMrt"', 'VM_RAM_MB="5120"', 'VM_VCPUS="2"']:
             if expected not in bt:
                 errors.append(f"config/build.env missing {expected}")
 
     # 7. Validate VMX template
-    vmx = REPO_ROOT / "vmware/NYMSec.vmx.tmpl"
+    vmx = REPO_ROOT / "vmware/NYMrt.vmx.tmpl"
     if vmx.is_file():
         vtext = vmx.read_text(encoding="utf-8")
         for sub in REQUIRED_VMX_SUBSTRINGS:
             if sub not in vtext:
-                errors.append(f"vmware/NYMSec.vmx.tmpl missing: {sub}")
+                errors.append(f"vmware/NYMrt.vmx.tmpl missing: {sub}")
 
     # 8. Check package manifests have no known non-Debian-repo packages
     forbidden_apt = {"metasploit-framework", "evil-winrm", "objdump", "burpsuite", "ghidra"}
@@ -225,14 +225,20 @@ def main() -> int:
                 errors.append(f"Non-Debian-APT package '{pkg}' in {plist.relative_to(REPO_ROOT)}")
 
     # 9. Basic GitHub Actions YAML sanity check
-    wf = REPO_ROOT / ".github/workflows/build-nymsec.yml"
+    wf = REPO_ROOT / ".github/workflows/build-nymrt.yml"
     if wf.is_file():
         wtext = wf.read_text(encoding="utf-8")
         if "\t" in wtext:
-            errors.append("Tab character found in .github/workflows/build-nymsec.yml")
+            errors.append("Tab character found in .github/workflows/build-nymrt.yml")
         for key in ("name:", "on:", "jobs:", "build-kernel:", "build-os:"):
             if key not in wtext:
                 errors.append(f"Workflow missing required section '{key}'")
+
+    # 10. Verify ISO9660 >4GB support in Stage 07
+    iso_script = REPO_ROOT / "scripts/07-build-iso.sh"
+    if iso_script.is_file():
+        if "-iso-level 3" not in iso_script.read_text(encoding="utf-8"):
+            errors.append("scripts/07-build-iso.sh missing '-iso-level 3' for >4GB squashfs support")
 
     if fixed_lf:
         print(f"[INFO] Converted CRLF -> LF in {fixed_lf} file(s).")

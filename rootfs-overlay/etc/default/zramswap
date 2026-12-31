@@ -1,4 +1,4 @@
-# NYMSec OS — Compressed RAM swap (50% of 5 GB = 2.5 GB ultra-fast LZ4 zram)
+# NYMrt OS — Compressed RAM swap (50% of 5 GB = 2.5 GB ultra-fast LZ4 zram)
 ALGO=lz4
 PERCENT=50
 PRIORITY=100

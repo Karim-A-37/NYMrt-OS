@@ -14,7 +14,7 @@ install_cleanup_trap
 
 ROOTFS="${REPO_ROOT}/build/rootfs"
 OUT_DIR="${REPO_ROOT}/output/vmware"
-RAW_IMG="${REPO_ROOT}/build/nymsec-disk.raw"
+RAW_IMG="${REPO_ROOT}/build/nymrt-disk.raw"
 MNT="${REPO_ROOT}/build/mnt-vmdk"
 
 [[ -d "${ROOTFS}" ]] || die "Rootfs not found; run Stages 01-05 first."
@@ -40,8 +40,8 @@ udevadm settle || sleep 1
 P_EFI="${LOOP_DEV}p2"
 P_ROOT="${LOOP_DEV}p3"
 
-mkfs.vfat -F32 -n NYMSEC_EFI "${P_EFI}"
-mkfs.ext4 -F -L NYMSEC_ROOT "${P_ROOT}"
+mkfs.vfat -F32 -n NYMRT_EFI "${P_EFI}"
+mkfs.ext4 -F -L NYMRT_ROOT "${P_ROOT}"
 
 mount "${P_ROOT}" "${MNT}"
 register_mount_cleanup "${MNT}"
@@ -87,7 +87,7 @@ sed \
   -e "s|__VM_RAM_MB__|${VM_RAM_MB}|g" \
   -e "s|__VM_VCPUS__|${VM_VCPUS}|g" \
   -e "s|__VMDK_FILE__|${OS_NAME}.vmdk|g" \
-  "${REPO_ROOT}/vmware/NYMSec.vmx.tmpl" > "${OUT_DIR}/${OS_NAME}.vmx"
+  "${REPO_ROOT}/vmware/NYMrt.vmx.tmpl" > "${OUT_DIR}/${OS_NAME}.vmx"
 
 (
   cd "${OUT_DIR}"

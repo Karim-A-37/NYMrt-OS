@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Post-build Linux verification for NYMSec OS
+# Post-build Linux verification for NYMrt OS
 
 set -euo pipefail
 
@@ -24,7 +24,7 @@ check() {
   fi
 }
 
-log_step "Verifying NYMSec build artifacts (target=${TARGET})"
+log_step "Verifying NYMrt build artifacts (target=${TARGET})"
 
 check "Rootfs exists" test -d "${ROOTFS}"
 check "Kernel vmlinuz exists in rootfs/boot" bash -c "compgen -G '${ROOTFS}/boot/vmlinuz-*' >/dev/null"
@@ -34,10 +34,10 @@ for helper in nym-svc nym-opsec nym-target nym-tools nym-menu nym-cheatsheet nym
   check "Helper executable: ${helper}" test -x "${ROOTFS}/usr/local/bin/${helper}"
 done
 
-check "Sudoers file present" test -f "${ROOTFS}/etc/sudoers.d/nymsec"
+check "Sudoers file present" test -f "${ROOTFS}/etc/sudoers.d/nymrt"
 check "policy-rc.d removed" test ! -f "${ROOTFS}/usr/sbin/policy-rc.d"
 check "zramswap config present" test -f "${ROOTFS}/etc/default/zramswap"
-check "sysctl tuning present" test -f "${ROOTFS}/etc/sysctl.d/99-nymsec.conf"
+check "sysctl tuning present" test -f "${ROOTFS}/etc/sysctl.d/99-nymrt.conf"
 
 if [[ "${TARGET}" == "vmdk" || "${TARGET}" == "all" ]]; then
   check "VMDK exists" test -s "${REPO_ROOT}/output/vmware/${OS_NAME}.vmdk"
@@ -56,4 +56,4 @@ if (( ERRORS > 0 )); then
   die "Verification failed with ${ERRORS} error(s)."
 fi
 
-log_ok "All NYMSec verification checks passed!"
+log_ok "All NYMrt verification checks passed!"

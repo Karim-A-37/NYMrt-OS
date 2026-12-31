@@ -1,4 +1,4 @@
-﻿# reassemble.ps1 — Reassemble split NYMSec OS release archives on Windows (PowerShell 5.1+)
+﻿# reassemble.ps1 — Reassemble split NYMrt OS release archives on Windows (PowerShell 5.1+)
 # Usage: .\windows\reassemble.ps1 -Directory ".\downloads"
 
 param(

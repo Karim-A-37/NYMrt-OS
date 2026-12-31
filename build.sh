@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# NYMSec OS — Master Build Pipeline
+# NYMrt OS — Master Build Pipeline
 # Usage: sudo ./build.sh [--profile full|minimal] [--kernel custom|prebuilt] [--target all|vmdk|iso|rootfs] [--jobs N] [--clean]
 
 set -euo pipefail
@@ -72,4 +72,4 @@ if [[ "${TARGET}" == "iso" || "${TARGET}" == "all" ]]; then
   "${REPO_ROOT}/scripts/07-build-iso.sh"
 fi
 
-log_ok "NYMSec OS build pipeline finished (target=${TARGET}). Artifacts are in ${REPO_ROOT}/output/"
+log_ok "NYMrt OS build pipeline finished (target=${TARGET}). Artifacts are in ${REPO_ROOT}/output/"

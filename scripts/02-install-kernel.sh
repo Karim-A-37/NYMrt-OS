@@ -28,7 +28,7 @@ install_policy_rcd "${ROOTFS}"
 run_in_chroot "${ROOTFS}" apt-get update -qq
 run_in_chroot "${ROOTFS}" apt-get install -y --no-install-recommends initramfs-tools zstd lz4 kmod
 
-cat > "${ROOTFS}/etc/initramfs-tools/conf.d/nymsec.conf" <<'EOF'
+cat > "${ROOTFS}/etc/initramfs-tools/conf.d/nymrt.conf" <<'EOF'
 COMPRESS=zstd
 MODULES=most
 EOF

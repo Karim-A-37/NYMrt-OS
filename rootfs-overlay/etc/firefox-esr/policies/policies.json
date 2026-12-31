@@ -22,7 +22,7 @@
       "Locked": false
     },
     "ManagedBookmarks": [
-      { "toplevel_name": "NYMSec" },
+      { "toplevel_name": "NYMrt Red Team" },
       { "name": "Burp Cert", "url": "http://127.0.0.1:8080/cert" },
       { "name": "HackTricks", "url": "https://book.hacktricks.xyz/" },
       { "name": "PayloadsAllTheThings", "url": "https://github.com/swisskyrepo/PayloadsAllTheThings" },

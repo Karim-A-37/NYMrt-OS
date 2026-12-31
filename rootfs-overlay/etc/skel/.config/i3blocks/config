@@ -1,4 +1,4 @@
-# NYMSec OS — i3blocks status bar configuration
+# NYMrt OS — i3blocks status bar configuration
 
 command=~/.config/i3blocks/scripts/$BLOCK_NAME.sh
 separator=true

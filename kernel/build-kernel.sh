@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds NYMSec's custom VMware-tuned Linux LTS kernel as cached .deb packages.
+# Builds NYMrt's custom VMware-tuned Linux LTS kernel as cached .deb packages.
 # Usage: ./kernel/build-kernel.sh [--force] [--jobs N]
 
 set -euo pipefail
@@ -28,7 +28,7 @@ done
 
 require_cmds curl tar make gcc bc bison flex sha256sum dpkg-deb
 
-CONFIG_FRAG="${SCRIPT_DIR}/nymsec-vmware.config"
+CONFIG_FRAG="${SCRIPT_DIR}/nymrt-vmware.config"
 CACHE_DIR="${REPO_ROOT}/build/cache/kernel"
 SRC_ROOT="${REPO_ROOT}/build/kernel-src"
 HASH_FILE="${CACHE_DIR}/config.sha256"

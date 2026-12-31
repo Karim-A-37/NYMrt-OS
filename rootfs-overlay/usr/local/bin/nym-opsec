@@ -11,7 +11,7 @@ Commands:
   mac <iface>                  Randomize MAC address on interface
   vpn <file.ovpn|wg.conf> [--killswitch]
                                Start OpenVPN or WireGuard (optional nftables killswitch)
-  killswitch off               Remove NYMSec nftables killswitch table
+  killswitch off               Remove NYMrt nftables killswitch table
   tor-route <on|off>           Toggle local Tor service for proxychains4
   status                       Show current IP, MAC, VPN, Tor & killswitch state
 EOF
@@ -19,9 +19,9 @@ EOF
 
 apply_killswitch() {
   local remote_ip="${1:-}"
-  sudo nft delete table inet nymsec_killswitch 2>/dev/null || true
+  sudo nft delete table inet nymrt_killswitch 2>/dev/null || true
   sudo nft -f - <<EOF
-table inet nymsec_killswitch {
+table inet nymrt_killswitch {
   chain output {
     type filter hook output priority 0; policy drop;
     oifname "lo" accept
@@ -33,7 +33,7 @@ table inet nymsec_killswitch {
   }
 }
 EOF
-  echo "[OK] nftables killswitch enabled (table: inet nymsec_killswitch)"
+  echo "[OK] nftables killswitch enabled (table: inet nymrt_killswitch)"
 }
 
 cmd="${1:-status}"
@@ -69,7 +69,7 @@ case "${cmd}" in
   killswitch)
     sub="${1:-off}"
     if [[ "${sub}" == "off" ]]; then
-      sudo nft delete table inet nymsec_killswitch 2>/dev/null || true
+      sudo nft delete table inet nymrt_killswitch 2>/dev/null || true
       echo "[OK] nftables killswitch removed"
     else
       apply_killswitch "${1:-}"
@@ -91,8 +91,8 @@ case "${cmd}" in
     ip -4 -brief addr show
     echo
     echo "=== Killswitch ==="
-    if sudo nft list table inet nymsec_killswitch >/dev/null 2>&1; then
-      echo "ENABLED (inet nymsec_killswitch)"
+    if sudo nft list table inet nymrt_killswitch >/dev/null 2>&1; then
+      echo "ENABLED (inet nymrt_killswitch)"
     else
       echo "disabled"
     fi

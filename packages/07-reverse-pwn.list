@@ -1,4 +1,4 @@
-# NYMSec OS — Reverse Engineering, Forensics & Binary Exploitation (Debian APT)
+# NYMrt OS — Reverse Engineering, Forensics & Binary Exploitation (Debian APT)
 # Ghidra, GEF, pwntools & ropper are installed by scripts/04-install-tools.sh
 gdb
 gdb-multiarch

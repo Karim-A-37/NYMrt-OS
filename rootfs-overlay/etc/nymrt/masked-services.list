@@ -1,4 +1,4 @@
-# Services disabled/masked at boot so NYMSec stays ultra-fast (<250 MB idle RAM)
+# Services disabled/masked at boot so NYMrt stays ultra-fast (<250 MB idle RAM)
 # Start heavy pentest services on demand via: nym-svc start <service>
 postgresql.service
 tor.service

@@ -1,4 +1,4 @@
-name: Build NYMSec OS
+name: Build NYMrt OS
 
 on:
   workflow_dispatch:
@@ -56,7 +56,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: build/cache/kernel
-          key: nymsec-kernel-${{ hashFiles('config/build.env', 'kernel/nymsec-vmware.config') }}
+          key: nymrt-kernel-${{ hashFiles('config/build.env', 'kernel/nymrt-vmware.config') }}
 
       - name: Install kernel build dependencies
         if: steps.kernel-cache.outputs.cache-hit != 'true'
@@ -75,7 +75,7 @@ jobs:
       - name: Upload kernel .deb artifact
         uses: actions/upload-artifact@v4
         with:
-          name: nymsec-kernel-debs
+          name: nymrt-kernel-debs
           path: build/cache/kernel/*
           retention-days: 7
 
@@ -104,10 +104,10 @@ jobs:
         if: ${{ inputs.kernel == 'custom' }}
         uses: actions/download-artifact@v4
         with:
-          name: nymsec-kernel-debs
+          name: nymrt-kernel-debs
           path: build/cache/kernel
 
-      - name: Run NYMSec build pipeline
+      - name: Run NYMrt build pipeline
         run: |
           chmod +x build.sh kernel/*.sh scripts/*.sh
           sudo ./build.sh \
@@ -123,11 +123,11 @@ jobs:
       - name: Compress and split large release archives
         run: |
           mkdir -p release-dist
-          if [[ -f output/vmware/NYMSec.vmdk ]]; then
-            tar --zstd -cf release-dist/NYMSec-vmware.tar.zst -C output/vmware NYMSec.vmdk NYMSec.vmx
+          if [[ -f output/vmware/NYMrt.vmdk ]]; then
+            tar --zstd -cf release-dist/NYMrt-vmware.tar.zst -C output/vmware NYMrt.vmdk NYMrt.vmx
           fi
-          if [[ -f output/iso/NYMSec.iso ]]; then
-            tar --zstd -cf release-dist/NYMSec-iso.tar.zst -C output/iso NYMSec.iso
+          if [[ -f output/iso/NYMrt.iso ]]; then
+            tar --zstd -cf release-dist/NYMrt-iso.tar.zst -C output/iso NYMrt.iso
           fi
           cd release-dist
           sha256sum *.tar.zst > SHA256SUMS
@@ -146,7 +146,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="nymsec-${{ inputs.profile }}-${{ github.run_number }}"
+          TAG="nymrt-${{ inputs.profile }}-${{ github.run_number }}"
           gh release create "$TAG" release-dist/* \
-            --title "NYMSec OS (${{ inputs.profile }} / ${{ inputs.kernel }}) #${{ github.run_number }}" \
-            --notes "Automated NYMSec OS build (profile: ${{ inputs.profile }}, kernel: ${{ inputs.kernel }}, target: ${{ inputs.target }}). Use \`windows\\reassemble.ps1\` on Windows if archives are split."
+            --title "NYMrt OS (${{ inputs.profile }} / ${{ inputs.kernel }}) #${{ github.run_number }}" \
+            --notes "Automated NYMrt OS build (profile: ${{ inputs.profile }}, kernel: ${{ inputs.kernel }}, target: ${{ inputs.target }}). Use \`windows\\reassemble.ps1\` on Windows if archives are split."

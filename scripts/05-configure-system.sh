@@ -20,7 +20,7 @@ log_step "Stage 05: Applying rootfs overlay & system configuration"
 rsync -a "${OVERLAY}/" "${ROOTFS}/"
 
 # Enforce strict permissions
-chmod 0440 "${ROOTFS}/etc/sudoers.d/nymsec"
+chmod 0440 "${ROOTFS}/etc/sudoers.d/nymrt"
 chmod 0755 "${ROOTFS}/usr/local/bin/nym-"*
 chmod 0755 "${ROOTFS}/etc/skel/.config/i3blocks/scripts/"*.sh
 
@@ -36,7 +36,7 @@ VERSION="${OS_VERSION} (${DEBIAN_RELEASE})"
 VERSION_CODENAME=${DEBIAN_RELEASE}
 ID=${OS_ID}
 ID_LIKE=debian
-HOME_URL="https://github.com/Karim-A-37/NYMSec-OS"
+HOME_URL="https://github.com/Karim-A-37/NYMrt-OS"
 EOF
 
 # Configure default non-root user with passwordless sudo & zsh
@@ -70,20 +70,20 @@ run_in_chroot "${ROOTFS}" bash -c '
   set -euo pipefail
   systemctl enable lightdm.service NetworkManager.service open-vm-tools.service zramswap.service >/dev/null 2>&1 || true
 
-  if [[ -f /etc/nymsec/masked-services.list ]]; then
+  if [[ -f /etc/nymrt/masked-services.list ]]; then
     while IFS= read -r svc; do
       svc="${svc%%#*}"
       svc="${svc// /}"
       [[ -n "$svc" ]] || continue
       systemctl disable "$svc" >/dev/null 2>&1 || true
       systemctl mask "$svc" >/dev/null 2>&1 || true
-    done < /etc/nymsec/masked-services.list
+    done < /etc/nymrt/masked-services.list
   fi
 '
 
 # Fast GRUB defaults with classic eth0/wlan0 interface names
 mkdir -p "${ROOTFS}/etc/default/grub.d"
-cat > "${ROOTFS}/etc/default/grub.d/99-nymsec.cfg" <<EOF
+cat > "${ROOTFS}/etc/default/grub.d/99-nymrt.cfg" <<EOF
 GRUB_DISTRIBUTOR="${OS_NAME}"
 GRUB_TIMEOUT=2
 GRUB_CMDLINE_LINUX_DEFAULT="quiet net.ifnames=0 biosdevname=0"

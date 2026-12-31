@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-TARGET_FILE="${HOME}/.nymsec_target"
+TARGET_FILE="${HOME}/.nymrt_target"
 if [[ -s "${TARGET_FILE}" ]]; then
   cat "${TARGET_FILE}"
 else

@@ -1,4 +1,4 @@
-# NYMSec OS — Lean, high-speed Zsh configuration (no heavy Oh-My-Zsh)
+# NYMrt OS — Lean, high-speed Zsh configuration (no heavy Oh-My-Zsh)
 
 HISTFILE=~/.zsh_history
 HISTSIZE=50000
@@ -34,8 +34,8 @@ _nym_vpn_badge() {
 }
 
 _nym_target_badge() {
-  if [[ -s ~/.nymsec_target ]]; then
-    printf " %%F{221}[TGT:%s]%%f" "$(< ~/.nymsec_target)"
+  if [[ -s ~/.nymrt_target ]]; then
+    printf " %%F{221}[TGT:%s]%%f" "$(< ~/.nymrt_target)"
   fi
 }
 
@@ -45,11 +45,11 @@ _nym_git_branch() {
   [[ -n "$br" ]] && printf " %%F{183}(%s)%%f" "$br"
 }
 
-PROMPT='%F{117}nymsec%f%F{245}@%f%F{116}%m%f %F{252}%~%f$(_nym_git_branch)$(_nym_vpn_badge)$(_nym_target_badge)
+PROMPT='%F{117}nymrt%f%F{245}@%f%F{116}%m%f %F{252}%~%f$(_nym_git_branch)$(_nym_vpn_badge)$(_nym_target_badge)
 %F{117}❯%f '
 
 # Export active target into shell environment
-[[ -s ~/.nymsec_target ]] && export TARGET="$(< ~/.nymsec_target)"
+[[ -s ~/.nymrt_target ]] && export TARGET="$(< ~/.nymrt_target)"
 
 # Pentest aliases
 alias ll='ls -lah --color=auto'

@@ -1,4 +1,4 @@
-# NYMSec OS — Core base system, VMware guest integration, X11/i3wm & runtimes
+# NYMrt OS — Core base system, VMware guest integration, X11/i3wm & runtimes
 # Installed strictly (--no-install-recommends) via scripts/03-install-packages.sh
 
 # Core system & boot

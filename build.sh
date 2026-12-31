@@ -60,9 +60,10 @@ log_step "Building ${OS_NAME} ${OS_VERSION} (profile=${PROFILE}, kernel=${KERNEL
 
 "${REPO_ROOT}/scripts/01-bootstrap.sh"
 "${REPO_ROOT}/scripts/02-install-kernel.sh" "${KERNEL_MODE}" "${JOBS}"
-"${REPO_ROOT}/scripts/03-install-packages.sh" "${PROFILE}"
-"${REPO_ROOT}/scripts/04-install-tools.sh" "${PROFILE}"
+"${REPO_ROOT}/scripts/03-install-packages.sh" "${PROFILE}" base
 "${REPO_ROOT}/scripts/04b-install-browser.sh"
+"${REPO_ROOT}/scripts/03-install-packages.sh" "${PROFILE}" domains
+"${REPO_ROOT}/scripts/04-install-tools.sh" "${PROFILE}"
 "${REPO_ROOT}/scripts/05-configure-system.sh" "${PROFILE}"
 
 if [[ "${TARGET}" == "vmdk" || "${TARGET}" == "all" ]]; then

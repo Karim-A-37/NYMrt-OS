@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Stage 03: Install Debian base, pinned kali-rolling repo, and full Red Team package manifests
+# Usage: ./scripts/03-install-packages.sh <profile: full|minimal> [phase: base|domains|all]
 
 set -euo pipefail
 
@@ -12,6 +13,7 @@ require_root
 install_cleanup_trap
 
 PROFILE="${1:-${DEFAULT_PROFILE}}"
+PHASE="${2:-all}"
 ROOTFS="${REPO_ROOT}/build/rootfs"
 PKG_DIR="${REPO_ROOT}/packages"
 
@@ -21,26 +23,28 @@ mount_chroot "${ROOTFS}"
 register_chroot_cleanup "${ROOTFS}"
 install_policy_rcd "${ROOTFS}"
 
-log_step "Stage 03: Installing base Debian packages"
-run_in_chroot "${ROOTFS}" apt-get update -qq
+if [[ "${PHASE}" == "base" || "${PHASE}" == "all" ]]; then
+  log_step "Stage 03 (base): Installing base Debian packages"
+  run_in_chroot "${ROOTFS}" apt-get update -qq
 
-run_in_chroot "${ROOTFS}" bash -c '
-  echo "wireshark-common wireshark-common/install-setuid boolean true" | debconf-set-selections || true
-  echo "tzdata tzdata/Areas select UTC" | debconf-set-selections || true
-  echo "tzdata tzdata/Zones/UTC select UTC" | debconf-set-selections || true
-'
+  run_in_chroot "${ROOTFS}" bash -c '
+    echo "wireshark-common wireshark-common/install-setuid boolean true" | debconf-set-selections || true
+    echo "tzdata tzdata/Areas select UTC" | debconf-set-selections || true
+    echo "tzdata tzdata/Zones/UTC select UTC" | debconf-set-selections || true
+  '
 
-mapfile -t BASE_PKGS < <(read_package_list "${PKG_DIR}/01-base-system.list")
-run_in_chroot "${ROOTFS}" apt-get install -y --no-install-recommends "${BASE_PKGS[@]}"
-log_ok "Installed ${#BASE_PKGS[@]} base system packages"
+  mapfile -t BASE_PKGS < <(read_package_list "${PKG_DIR}/01-base-system.list")
+  run_in_chroot "${ROOTFS}" apt-get install -y --no-install-recommends "${BASE_PKGS[@]}"
+  log_ok "Installed ${#BASE_PKGS[@]} base system packages"
 
-run_in_chroot "${ROOTFS}" bash -c '
-  sed -i "s/^# *en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/" /etc/locale.gen
-  locale-gen
-  update-locale LANG=en_US.UTF-8
-'
+  run_in_chroot "${ROOTFS}" bash -c '
+    sed -i "s/^# *en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/" /etc/locale.gen
+    locale-gen
+    update-locale LANG=en_US.UTF-8
+  '
+fi
 
-if [[ "${PROFILE}" == "full" ]]; then
+if [[ ( "${PHASE}" == "domains" || "${PHASE}" == "all" ) && "${PROFILE}" == "full" ]]; then
   SKIPPED_PKGS=()
 
   # Install standard Debian domain manifests (02..07)
@@ -61,7 +65,7 @@ if [[ "${PROFILE}" == "full" ]]; then
     fi
   done
 
-  # Bind Kali rolling repository at low APT priority (100) so Debian base stays primary (900)
+  # Bind Kali rolling repository at low APT priority (100) so all Debian repos stay primary (900)
   log_step "Binding pinned kali-rolling APT repository (Pin-Priority: 100)"
   if run_in_chroot "${ROOTFS}" bash -c '
     set -euo pipefail
@@ -70,7 +74,7 @@ if [[ "${PROFILE}" == "full" ]]; then
     echo "deb [signed-by=/usr/share/keyrings/kali-archive-keyring.gpg] http://http.kali.org/kali kali-rolling main contrib non-free non-free-firmware" > /etc/apt/sources.list.d/kali.list
     cat > /etc/apt/preferences.d/99-kali-pin <<PIN
 Package: *
-Pin: release n=trixie
+Pin: release o=Debian
 Pin-Priority: 900
 
 Package: *
@@ -83,7 +87,6 @@ PIN
     if [[ -f "${PKG_DIR}/08-kali-redteam.list" ]]; then
       log_step "Installing Kali Red Team manifest: 08-kali-redteam.list"
       mapfile -t KALI_PKGS < <(read_package_list "${PKG_DIR}/08-kali-redteam.list")
-      # Install in chunks of 10 with per-package fallback so one conflict never stops the build
       for (( i=0; i<${#KALI_PKGS[@]}; i+=10 )); do
         chunk=("${KALI_PKGS[@]:i:10}")
         if ! run_in_chroot "${ROOTFS}" apt-get install -y --no-install-recommends -t kali-rolling "${chunk[@]}"; then
@@ -106,4 +109,4 @@ PIN
 fi
 
 remove_policy_rcd "${ROOTFS}"
-log_ok "Stage 03 complete (profile=${PROFILE})"
+log_ok "Stage 03 complete (profile=${PROFILE}, phase=${PHASE})"

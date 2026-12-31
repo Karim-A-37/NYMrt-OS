@@ -15,6 +15,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
+#include <unistd.h>
 
 #define STARTPAGE_URI "file:///opt/nymrt/browser/startpage.html"
 #define ENGINES_JSON  "/opt/nymrt/browser/engines.json"
@@ -36,7 +37,7 @@ typedef struct {
     GtkWidget *workbench;
     GtkWidget *status_label;
     GtkWidget *recon_view;
-    GtkWidget *history_store;
+    GtkListStore *history_store;
     GtkWidget *history_tree;
     GtkWidget *codec_in;
     GtkWidget *codec_out;
@@ -244,7 +245,7 @@ static void apply_proxy_mode(AppState *app, const char *mode) {
         g_free(health);
     }
 
-    const gchar *ignore[] = { "localhost", "127.0.0.1", NULL };
+    const gchar *const ignore[] = { "localhost", "127.0.0.1", NULL };
     WebKitNetworkProxySettings *settings = webkit_network_proxy_settings_new(proxy_uri, ignore);
     webkit_website_data_manager_set_network_proxy_settings(
         app->data_mgr, WEBKIT_NETWORK_PROXY_MODE_CUSTOM, settings);
@@ -349,8 +350,8 @@ static void on_resource_load(WebKitWebView *view, WebKitWebResource *res,
     const char *uri = webkit_uri_request_get_uri(req);
     if (!uri || g_str_has_prefix(uri, "file://") || g_str_has_prefix(uri, "data:")) return;
     GtkTreeIter iter;
-    gtk_list_store_prepend(GTK_LIST_STORE(app->history_store), &iter);
-    gtk_list_store_set(GTK_LIST_STORE(app->history_store), &iter, 0, uri, -1);
+    gtk_list_store_prepend(app->history_store, &iter);
+    gtk_list_store_set(app->history_store, &iter, 0, uri, -1);
 }
 
 static void add_tab(AppState *app, const char *uri) {
@@ -441,7 +442,7 @@ static void on_burn(GtkButton *b, gpointer user_data) {
     (void)b;
     AppState *app = (AppState *)user_data;
     webkit_website_data_manager_clear(app->data_mgr, WEBKIT_WEBSITE_DATA_ALL, 0, NULL, NULL, NULL);
-    gtk_list_store_clear(GTK_LIST_STORE(app->history_store));
+    gtk_list_store_clear(app->history_store);
     set_textview(app->recon_view, "");
     set_textview(app->inspect_view, "");
     WebKitWebView *v = active_webview(app);
@@ -556,7 +557,7 @@ static void on_copy_sqlmap(GtkButton *b, gpointer d) {
 
 static void on_clear_history(GtkButton *b, gpointer d) {
     (void)b; AppState *app = d;
-    gtk_list_store_clear(GTK_LIST_STORE(app->history_store));
+    gtk_list_store_clear(app->history_store);
 }
 
 static void run_codec(GtkButton *btn, gpointer user_data) {
@@ -686,7 +687,7 @@ int main(int argc, char **argv) {
     gtk_box_pack_start(GTK_BOX(hist_bar), b_ffuf, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(hist_bar), b_sql, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(hist_bar), b_clr, FALSE, FALSE, 0);
-    app.history_store = GTK_WIDGET(gtk_list_store_new(1, G_TYPE_STRING));
+    app.history_store = gtk_list_store_new(1, G_TYPE_STRING);
     app.history_tree = gtk_tree_view_new_with_model(GTK_TREE_MODEL(app.history_store));
     gtk_tree_view_append_column(GTK_TREE_VIEW(app.history_tree),
         gtk_tree_view_column_new_with_attributes("URL", gtk_cell_renderer_text_new(), "text", 0, NULL));

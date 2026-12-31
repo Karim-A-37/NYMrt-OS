@@ -21,7 +21,7 @@ rsync -a "${OVERLAY}/" "${ROOTFS}/"
 
 # Enforce strict permissions
 chmod 0440 "${ROOTFS}/etc/sudoers.d/nymrt"
-chmod 0755 "${ROOTFS}/usr/local/bin/nym-"*
+find "${ROOTFS}/usr/local/bin" -maxdepth 1 -type f -name 'nym-*' -exec chmod 0755 {} +
 
 mount_chroot "${ROOTFS}"
 register_chroot_cleanup "${ROOTFS}"

@@ -260,14 +260,13 @@ def main() -> int:
             if key not in wtext:
                 errors.append(f"Workflow missing required section '{key}'")
 
-    # 10. Verify ISO9660 >4GB support in Stage 07 (xorriso native mode!)
+    # 10. Verify multi-layer live-boot squashfs (<4GB per file for ISO9660)
     iso_script = REPO_ROOT / "scripts/07-build-iso.sh"
     if iso_script.is_file():
         iso_txt = iso_script.read_text(encoding="utf-8")
-        if "-compliance iso_9660_level=3" not in iso_txt:
-            errors.append("scripts/07-build-iso.sh missing '-compliance iso_9660_level=3'")
-        if "-iso-level 3" in iso_txt:
-            errors.append("scripts/07-build-iso.sh uses invalid xorriso native flag '-iso-level 3'")
+        for marker in ("01-base.squashfs", "02-redteam.squashfs", "filesystem.module"):
+            if marker not in iso_txt:
+                errors.append(f"scripts/07-build-iso.sh missing '{marker}' multi-layer squashfs entry")
 
     # 11. Verify NYMrt Browser search engine catalog (>= 45 engines, valid templates)
     eng_file = REPO_ROOT / "browser/extension/data/engines.json"

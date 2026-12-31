@@ -47,6 +47,7 @@ require_root
 # Ensure Unix execute bits even if repository was checked out from Windows
 chmod +x "${REPO_ROOT}/build.sh" \
          "${REPO_ROOT}/kernel/"*.sh \
+         "${REPO_ROOT}/browser/"*.sh \
          "${REPO_ROOT}/scripts/"*.sh \
          "${REPO_ROOT}/rootfs-overlay/usr/local/bin/nym-"* \
          "${REPO_ROOT}/rootfs-overlay/etc/skel/.config/i3blocks/scripts/"*.sh
@@ -62,6 +63,7 @@ log_step "Building ${OS_NAME} ${OS_VERSION} (profile=${PROFILE}, kernel=${KERNEL
 "${REPO_ROOT}/scripts/02-install-kernel.sh" "${KERNEL_MODE}" "${JOBS}"
 "${REPO_ROOT}/scripts/03-install-packages.sh" "${PROFILE}"
 "${REPO_ROOT}/scripts/04-install-tools.sh" "${PROFILE}"
+"${REPO_ROOT}/scripts/04b-install-browser.sh"
 "${REPO_ROOT}/scripts/05-configure-system.sh" "${PROFILE}"
 
 if [[ "${TARGET}" == "vmdk" || "${TARGET}" == "all" ]]; then

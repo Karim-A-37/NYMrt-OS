@@ -34,7 +34,7 @@ NYMrt replaces Kali Linux's heavy defaults with a **Debian Minimal (`trixie`)** 
 | `Mod + Return` | Open `xfce4-terminal` |
 | `Mod + d` | Rofi application launcher |
 | `Mod + p` | `nym-menu` interactive pentest hub |
-| `Mod + b` | Firefox ESR (telemetry off, Burp cert & pentest bookmarks) |
+| `Mod + b` | Launch **NYMrt Browser** (`nym-browser`, Rust core + hardened Firefox ESR) |
 | `Mod + e` | Thunar file manager |
 | `Mod + 1..6` | Workspaces: `TERM`, `WEB`, `PROXY`, `EXPLOIT`, `RE`, `NOTES` |
 | `Mod + Shift + /` | Open cheat sheet |
@@ -50,6 +50,16 @@ NYMrt replaces Kali Linux's heavy defaults with a **Debian Minimal (`trixie`)** 
 - `nym-menu` (Rofi launcher for GUIs, services, and OpSec)
 - `nym-cheatsheet` (quick terminal reference)
 - `nym-install` (install the Live ISO to a VMware virtual disk)
+
+## NYMrt Browser (`nym-browser`)
+
+A dedicated Red Team browser powered by a zero-dependency compiled **Rust** native backend (`browser/rust-core/`) and a hardened, RAM-tuned **Firefox ESR** shell (`browser/firefox-config/` + `browser/extension/`):
+
+- **Smart Proxy & Pivot Switcher**: Auto-detects live `:8080` (Burp/Caido) or toggles Direct / Tor SOCKS5 `:9050` / Custom proxy with automatic NSS CA trust import.
+- **Multi-Role Containers**: 1-click isolated `Admin`, `User-A`, `User-B`, and `Unauth` tabs for side-by-side IDOR/BOLA testing.
+- **Rust Passive Recon & Audit Sidebar**: Extracts API endpoints, embedded URLs, JWTs, and token leaks; audits CSP/CORS/HSTS/Cookie flags; decodes JWTs offline; copies requests as `curl`/`ffuf`; exports straight to `~/engagements/browser/urls.txt`.
+- **Scope Guard & Burn Session**: Syncs with `nym-target`, blocks out-of-scope main-frame requests when locked, and wipes session state + rotates User-Agent in one click.
+- **52 Integrated Search Engines**: Built-in Omni-Search new tab (`@shodan`, `@censys`, `@fofa`, `@naver`, `@baidu`, `@yandex`, `@yaani`, `@seznam`, `@coccoc`, etc.), `$TARGET` Dork Builder, and Multi-Engine Fan-Out (DuckDuckGo default).
 
 ---
 

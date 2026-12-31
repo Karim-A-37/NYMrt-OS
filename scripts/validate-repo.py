@@ -29,7 +29,33 @@ REQUIRED_FILES = [
     "scripts/02-install-kernel.sh",
     "scripts/03-install-packages.sh",
     "scripts/04-install-tools.sh",
+    "scripts/04b-install-browser.sh",
     "scripts/05-configure-system.sh",
+    "browser/build-browser.sh",
+    "browser/rust-core/Cargo.toml",
+    "browser/rust-core/src/main.rs",
+    "browser/rust-core/src/json.rs",
+    "browser/rust-core/src/proxy.rs",
+    "browser/rust-core/src/ca.rs",
+    "browser/rust-core/src/scanner.rs",
+    "browser/rust-core/src/host.rs",
+    "browser/firefox-config/autoconfig.js",
+    "browser/firefox-config/nymrt.cfg",
+    "browser/firefox-config/userChrome.css",
+    "browser/firefox-config/native-host.json",
+    "browser/extension/manifest.json",
+    "browser/extension/data/engines.json",
+    "browser/extension/background.js",
+    "browser/extension/content.js",
+    "browser/extension/popup.html",
+    "browser/extension/popup.css",
+    "browser/extension/popup.js",
+    "browser/extension/sidebar.html",
+    "browser/extension/sidebar.css",
+    "browser/extension/sidebar.js",
+    "browser/extension/newtab.html",
+    "browser/extension/newtab.css",
+    "browser/extension/newtab.js",
     "scripts/06-build-vmdk.sh",
     "scripts/07-build-iso.sh",
     "scripts/verify-build.sh",
@@ -77,6 +103,7 @@ REQUIRED_FILES = [
 LF_SUFFIXES = {
     ".sh", ".list", ".config", ".conf", ".rasi", ".ini",
     ".json", ".yml", ".yaml", ".env", ".tmpl",
+    ".rs", ".toml", ".cfg", ".css", ".js", ".html",
 }
 
 LF_NAMES = {
@@ -239,6 +266,20 @@ def main() -> int:
     if iso_script.is_file():
         if "-iso-level 3" not in iso_script.read_text(encoding="utf-8"):
             errors.append("scripts/07-build-iso.sh missing '-iso-level 3' for >4GB squashfs support")
+
+    # 11. Verify NYMrt Browser search engine catalog (>= 45 engines, valid templates)
+    eng_file = REPO_ROOT / "browser/extension/data/engines.json"
+    if eng_file.is_file():
+        try:
+            data = json.loads(eng_file.read_text(encoding="utf-8"))
+            engines = data.get("engines", [])
+            if len(engines) < 45:
+                errors.append(f"engines.json expected >= 45 engines, found {len(engines)}")
+            for eng in engines:
+                if "{q}" not in eng.get("url", ""):
+                    errors.append(f"engines.json entry '{eng.get('id')}' missing '{{q}}' placeholder")
+        except Exception as exc:
+            errors.append(f"Failed validating engines.json: {exc}")
 
     if fixed_lf:
         print(f"[INFO] Converted CRLF -> LF in {fixed_lf} file(s).")

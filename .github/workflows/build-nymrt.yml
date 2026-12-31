@@ -79,9 +79,35 @@ jobs:
           path: build/cache/kernel/*
           retention-days: 7
 
+  build-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Ensure zip and Rust toolchain are available
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends zip
+          rustc --version
+          cargo --version
+
+      - name: Build NYMrt Browser (Rust core + WebExtension XPI)
+        run: |
+          chmod +x browser/build-browser.sh scripts/*.sh
+          ./browser/build-browser.sh
+
+      - name: Upload browser artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nymrt-browser-dist
+          path: build/cache/browser/*
+          retention-days: 7
+
   build-os:
-    needs: [build-kernel]
-    if: always() && (needs.build-kernel.result == 'success' || needs.build-kernel.result == 'skipped')
+    needs: [build-kernel, build-browser]
+    if: always() && (needs.build-kernel.result == 'success' || needs.build-kernel.result == 'skipped') && needs.build-browser.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
@@ -107,9 +133,15 @@ jobs:
           name: nymrt-kernel-debs
           path: build/cache/kernel
 
+      - name: Download NYMrt Browser artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: nymrt-browser-dist
+          path: build/cache/browser
+
       - name: Run NYMrt build pipeline
         run: |
-          chmod +x build.sh kernel/*.sh scripts/*.sh
+          chmod +x build.sh kernel/*.sh browser/*.sh scripts/*.sh
           sudo ./build.sh \
             --profile "${{ inputs.profile }}" \
             --kernel "${{ inputs.kernel }}" \

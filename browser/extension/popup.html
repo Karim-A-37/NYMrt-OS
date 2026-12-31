@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>NYMrt Controls</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <span class="brand">NYMrt</span>
+    <span id="proxyBadge" class="badge">AUTO</span>
+  </header>
+
+  <section>
+    <h3>Proxy &amp; Pivot</h3>
+    <div class="grid-3">
+      <button data-proxy="auto">Auto</button>
+      <button data-proxy="direct">Direct</button>
+      <button data-proxy="burp">Burp :8080</button>
+      <button data-proxy="caido">Caido :8080</button>
+      <button data-proxy="tor">Tor :9050</button>
+      <button data-proxy="custom">Custom</button>
+    </div>
+    <input id="customProxy" type="text" placeholder="127.0.0.1:8080" />
+    <div id="healthText" class="meta">Probing local ports...</div>
+  </section>
+
+  <section>
+    <h3>Role Containers (IDOR)</h3>
+    <div class="grid-4">
+      <button data-role="Admin" class="role-admin">Admin</button>
+      <button data-role="User-A" class="role-a">User-A</button>
+      <button data-role="User-B" class="role-b">User-B</button>
+      <button data-role="Unauth" class="role-u">Unauth</button>
+    </div>
+  </section>
+
+  <section>
+    <h3>Scope Guard</h3>
+    <div class="row">
+      <input id="targetInput" type="text" placeholder="example.com" />
+      <label class="toggle"><input id="scopeToggle" type="checkbox"> Lock</label>
+    </div>
+  </section>
+
+  <section>
+    <h3>Custom Header</h3>
+    <div class="row">
+      <input id="hdrName" type="text" placeholder="X-Forwarded-For" />
+      <input id="hdrVal" type="text" placeholder="127.0.0.1" />
+      <button id="saveHdr">Set</button>
+    </div>
+  </section>
+
+  <footer>
+    <button id="openSidebar" class="primary">Audit Sidebar</button>
+    <button id="burnBtn" class="danger">Burn Session</button>
+  </footer>
+  <div id="statusMsg" class="meta"></div>
+  <script src="popup.js"></script>
+</body>
+</html>

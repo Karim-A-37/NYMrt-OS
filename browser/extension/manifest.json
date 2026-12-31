@@ -1,0 +1,48 @@
+{
+  "manifest_version": 2,
+  "name": "NYMrt Red Team Suite",
+  "version": "1.0.0",
+  "description": "Dedicated Red Team browser shell: smart proxy switcher, role containers, Rust passive recon, JWT/header auditor, scope guard, burn session, and 52 OSINT & global search engines.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "nymrt-rt@nymrt.os",
+      "strict_min_version": "102.0"
+    }
+  },
+  "permissions": [
+    "proxy",
+    "webRequest",
+    "webRequestBlocking",
+    "contextualIdentities",
+    "cookies",
+    "browsingData",
+    "storage",
+    "tabs",
+    "nativeMessaging",
+    "<all_urls>"
+  ],
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "browser_action": {
+    "default_title": "NYMrt Red Team Controls",
+    "default_popup": "popup.html"
+  },
+  "sidebar_action": {
+    "default_title": "NYMrt Audit",
+    "default_panel": "sidebar.html"
+  },
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "omnibox": {
+    "keyword": "nym"
+  }
+}

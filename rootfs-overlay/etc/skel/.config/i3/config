@@ -49,7 +49,7 @@ bindsym $mod+Return exec xfce4-terminal
 bindsym $mod+Shift+q kill
 bindsym $mod+d exec rofi -show drun
 bindsym $mod+p exec /usr/local/bin/nym-menu
-bindsym $mod+b exec firefox-esr
+bindsym $mod+b exec /usr/local/bin/nym-browser
 bindsym $mod+e exec thunar
 bindsym $mod+Shift+slash exec xfce4-terminal --title="NYMrt Cheat Sheet" -e "sh -c '/usr/local/bin/nym-cheatsheet; read -r _'"
 bindsym $mod+Shift+x exec i3lock -c 1e1e2e

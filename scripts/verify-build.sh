@@ -38,6 +38,9 @@ check "Sudoers file present" test -f "${ROOTFS}/etc/sudoers.d/nymrt"
 check "policy-rc.d removed" test ! -f "${ROOTFS}/usr/sbin/policy-rc.d"
 check "zramswap config present" test -f "${ROOTFS}/etc/default/zramswap"
 check "sysctl tuning present" test -f "${ROOTFS}/etc/sysctl.d/99-nymrt.conf"
+check "NYMrt Browser binary executable" test -x "${ROOTFS}/usr/local/bin/nym-browser"
+check "NYMrt Browser Firefox config" test -f "${ROOTFS}/usr/lib/firefox-esr/nymrt.cfg"
+check "NYMrt Browser extension XPI" test -f "${ROOTFS}/usr/lib/firefox-esr/distribution/extensions/nymrt-rt@nymrt.os.xpi"
 
 if [[ "${TARGET}" == "vmdk" || "${TARGET}" == "all" ]]; then
   check "VMDK exists" test -s "${REPO_ROOT}/output/vmware/${OS_NAME}.vmdk"

@@ -29,6 +29,8 @@ e2fsprogs
 squashfs-tools
 rsync
 libcap2-bin
+libnss3-tools
+zip
 
 # VMware Workstation/Player & minimal X11
 open-vm-tools

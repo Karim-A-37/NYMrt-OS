@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>NYMrt Audit</title>
+  <link rel="stylesheet" href="sidebar.css">
+</head>
+<body>
+  <header>
+    <span class="brand">NYMrt Audit</span>
+    <div class="actions">
+      <button id="refreshBtn">Refresh</button>
+      <button id="exportBtn">Export</button>
+    </div>
+  </header>
+
+  <nav>
+    <button class="tab active" data-tab="recon">Recon</button>
+    <button class="tab" data-tab="headers">Headers</button>
+    <button class="tab" data-tab="jwt">JWT</button>
+    <button class="tab" data-tab="reqs">Requests</button>
+  </nav>
+
+  <main>
+    <section id="tab-recon" class="panel active">
+      <h4>Secrets / Tokens</h4>
+      <pre id="secretsList">None yet.</pre>
+      <h4>API Endpoints</h4>
+      <pre id="endpointsList">None yet.</pre>
+      <h4>DOM / Comments</h4>
+      <pre id="domList">None yet.</pre>
+    </section>
+
+    <section id="tab-headers" class="panel">
+      <div id="headersList">No header audits yet.</div>
+    </section>
+
+    <section id="tab-jwt" class="panel">
+      <textarea id="jwtInput" placeholder="Paste JWT (eyJ...) to decode offline"></textarea>
+      <button id="decodeJwtBtn">Decode JWT</button>
+      <pre id="jwtOut"></pre>
+    </section>
+
+    <section id="tab-reqs" class="panel">
+      <div id="reqsList">No requests captured yet.</div>
+    </section>
+  </main>
+  <div id="toast"></div>
+  <script src="sidebar.js"></script>
+</body>
+</html>

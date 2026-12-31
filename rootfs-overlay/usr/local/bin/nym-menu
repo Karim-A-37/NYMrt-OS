@@ -8,7 +8,7 @@ entries=(
   "Launch Ghidra"
   "Launch Wireshark"
   "Launch Metasploit Console"
-  "Launch Firefox ESR"
+  "Launch NYMrt Browser (nym-browser)"
   "Services Status (nym-svc)"
   "Start MSF DB (postgresql)"
   "Stop MSF DB (postgresql)"
@@ -25,7 +25,7 @@ case "${choice}" in
   "Launch Ghidra")               exec /usr/local/bin/ghidra ;;
   "Launch Wireshark")            exec wireshark ;;
   "Launch Metasploit Console") exec xfce4-terminal -e "msfconsole -q" ;;
-  "Launch Firefox ESR")          exec firefox-esr ;;
+  "Launch NYMrt Browser (nym-browser)") exec /usr/local/bin/nym-browser ;;
   "Services Status (nym-svc)")   exec xfce4-terminal -e "sh -c 'nym-svc status; echo; read -r -p \"Press Enter...\" _'" ;;
   "Start MSF DB (postgresql)")   nym-svc start msf-db && notify-send "NYMrt" "msf-db started" ;;
   "Stop MSF DB (postgresql)")    nym-svc stop msf-db && notify-send "NYMrt" "msf-db stopped" ;;

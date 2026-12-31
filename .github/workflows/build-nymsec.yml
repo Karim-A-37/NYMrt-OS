@@ -124,15 +124,14 @@ jobs:
         run: |
           mkdir -p release-dist
           if [[ -f output/vmware/NYMSec.vmdk ]]; then
-            zstd -T0 -6 output/vmware/NYMSec.vmdk -o release-dist/NYMSec.vmdk.zst
-            cp output/vmware/NYMSec.vmx release-dist/NYMSec.vmx
+            tar --zstd -cf release-dist/NYMSec-vmware.tar.zst -C output/vmware NYMSec.vmdk NYMSec.vmx
           fi
           if [[ -f output/iso/NYMSec.iso ]]; then
-            zstd -T0 -6 output/iso/NYMSec.iso -o release-dist/NYMSec.iso.zst
+            tar --zstd -cf release-dist/NYMSec-iso.tar.zst -C output/iso NYMSec.iso
           fi
           cd release-dist
-          sha256sum *.zst $(test -f NYMSec.vmx && echo NYMSec.vmx) > SHA256SUMS
-          for f in *.zst; do
+          sha256sum *.tar.zst > SHA256SUMS
+          for f in *.tar.zst; do
             [[ -f "$f" ]] || continue
             size_mb="$(du -m "$f" | awk '{print $1}')"
             if (( size_mb > 1800 )); then

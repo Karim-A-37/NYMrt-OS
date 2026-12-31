@@ -46,8 +46,27 @@ if [[ "${FORCE_BUILD}" -eq 0 && -f "${HASH_FILE}" ]]; then
   fi
 fi
 
-# Resolve kernel version tarball URL with fallback to latest 6.12.x on kernel.org
+# Resolve kernel version tarball URL (supports "6.12-latest" or a pinned 6.12.x version)
+resolve_latest_612() {
+  curl -fsSL https://www.kernel.org/releases.json | python3 -c '
+import json, sys
+data = json.load(sys.stdin)
+for r in data.get("releases", []):
+    v = r.get("version", "")
+    if v.startswith("6.12."):
+        print(v)
+        break
+' || true
+}
+
 KVER="${KERNEL_VERSION}"
+if [[ "${KVER}" == "6.12-latest" ]]; then
+  LATEST_612="$(resolve_latest_612)"
+  [[ -n "${LATEST_612}" ]] || die "Failed to resolve the latest Linux 6.12.x kernel version."
+  KVER="${LATEST_612}"
+  log_info "Resolved latest Linux 6.12 LTS kernel: ${KVER}"
+fi
+
 TARBALL_URL="https://cdn.kernel.org/pub/linux/kernel/${KERNEL_SERIES}/linux-${KVER}.tar.xz"
 TARBALL_PATH="${SRC_ROOT}/linux-${KVER}.tar.xz"
 
@@ -56,15 +75,7 @@ if [[ ! -f "${TARBALL_PATH}" ]]; then
   if ! curl -fsSL --retry 3 -o "${TARBALL_PATH}" "${TARBALL_URL}"; then
     log_warn "Pinned kernel ${KVER} unavailable; querying latest 6.12.x LTS from kernel.org"
     rm -f "${TARBALL_PATH}"
-    LATEST_612="$(curl -fsSL https://www.kernel.org/releases.json | python3 -c '
-import json, sys
-data = json.load(sys.stdin)
-for r in data.get("releases", []):
-    v = r.get("version", "")
-    if v.startswith("6.12."):
-        print(v)
-        break
-' || true)"
+    LATEST_612="$(resolve_latest_612)"
     [[ -n "${LATEST_612}" ]] || die "Failed to resolve a Linux 6.12.x kernel version."
     KVER="${LATEST_612}"
     TARBALL_URL="https://cdn.kernel.org/pub/linux/kernel/${KERNEL_SERIES}/linux-${KVER}.tar.xz"
@@ -95,11 +106,13 @@ make olddefconfig
 ./scripts/config --set-str SYSTEM_REVOCATION_KEYS "" || true
 ./scripts/config --disable DEBUG_INFO || true
 ./scripts/config --enable DEBUG_INFO_NONE || true
+./scripts/config --disable WERROR || true
 make olddefconfig
 
 PKG_VER="$(date +%Y%m%d)-1"
 log_step "Compiling Linux ${KVER}${KERNEL_LOCALVERSION} with ${JOBS} job(s)"
 make -j"${JOBS}" bindeb-pkg \
+  KCFLAGS="-Wno-error" \
   LOCALVERSION="${KERNEL_LOCALVERSION}" \
   KDEB_PKGVERSION="${PKG_VER}" \
   KBUILD_BUILD_USER="${OS_ID}" \

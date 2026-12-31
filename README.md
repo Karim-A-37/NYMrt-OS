@@ -66,7 +66,11 @@ NYMSec replaces Kali Linux's heavy defaults with a **Debian Minimal (`trixie`)**
    ```powershell
    .\windows\reassemble.ps1 -Directory "C:\path\to\downloads"
    ```
-5. Decompress the `.zst` image and open `NYMSec.vmx` (or boot `NYMSec.iso`) in VMware Workstation/Player.
+5. Extract using built-in Windows `tar` (no extra tools needed):
+   ```powershell
+   tar -xf NYMSec-vmware.tar.zst
+   ```
+   Then open `NYMSec.vmx` in VMware Workstation/Player (or extract `NYMSec-iso.tar.zst` to boot `NYMSec.iso`).
 
 ### Option B: Build Inside a Debian VMware Builder VM
 Share this project folder into a Debian VMware VM and run:

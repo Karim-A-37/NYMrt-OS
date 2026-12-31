@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Builds NYMrt Browser's zero-dependency Rust native core & packages the Red Team WebExtension.
-# Outputs: build/cache/browser/nym-browser and build/cache/browser/nymrt-rt@nymrt.os.xpi
+# Builds NYMrt's zero-dependency Rust suite (nym-browser, nym-status, nym-cli)
+# and packages the Red Team WebExtension (.xpi).
 
 set -euo pipefail
 
@@ -10,25 +10,32 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 source "${REPO_ROOT}/scripts/lib/common.sh"
 
 CACHE_DIR="${REPO_ROOT}/build/cache/browser"
-RUST_DIR="${SCRIPT_DIR}/rust-core"
 EXT_DIR="${SCRIPT_DIR}/extension"
-OUT_BIN="${CACHE_DIR}/nym-browser"
 OUT_XPI="${CACHE_DIR}/nymrt-rt@nymrt.os.xpi"
 
 mkdir -p "${CACHE_DIR}"
 
-log_step "Building NYMrt Browser Rust native core"
-if command -v cargo >/dev/null 2>&1; then
-  cargo build --release --manifest-path "${RUST_DIR}/Cargo.toml"
-  cp -f "${RUST_DIR}/target/release/nym-browser" "${OUT_BIN}"
-elif command -v rustc >/dev/null 2>&1; then
-  rustc --edition 2021 -O -C lto=yes -C codegen-units=1 -C strip=symbols \
-    "${RUST_DIR}/src/main.rs" -o "${OUT_BIN}"
-else
-  die "Neither cargo nor rustc found. Install Rust toolchain to build nym-browser."
-fi
-chmod 0755 "${OUT_BIN}"
-log_ok "Built native binary: ${OUT_BIN}"
+build_rust_bin() {
+  local name="$1"
+  local crate_dir="$2"
+  local out_bin="${CACHE_DIR}/${name}"
+  log_step "Building Rust binary: ${name}"
+  if command -v cargo >/dev/null 2>&1; then
+    cargo build --release --manifest-path "${crate_dir}/Cargo.toml"
+    cp -f "${crate_dir}/target/release/${name}" "${out_bin}"
+  elif command -v rustc >/dev/null 2>&1; then
+    rustc --edition 2021 -O -C lto=yes -C codegen-units=1 -C strip=symbols \
+      "${crate_dir}/src/main.rs" -o "${out_bin}"
+  else
+    die "Neither cargo nor rustc found. Install Rust toolchain to build ${name}."
+  fi
+  chmod 0755 "${out_bin}"
+  log_ok "Built ${out_bin}"
+}
+
+build_rust_bin "nym-browser" "${SCRIPT_DIR}/rust-core"
+build_rust_bin "nym-status"  "${REPO_ROOT}/rust-tools/nym-status"
+build_rust_bin "nym-cli"     "${REPO_ROOT}/rust-tools/nym-cli"
 
 log_step "Packaging NYMrt Red Team WebExtension (.xpi)"
 rm -f "${OUT_XPI}"

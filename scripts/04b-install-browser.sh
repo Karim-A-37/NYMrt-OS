@@ -23,8 +23,11 @@ fi
 
 log_step "Stage 04b: Installing NYMrt Browser into rootfs"
 
-# 1. Rust launcher binary + Native Messaging host wrapper
+# 1. Rust launcher binary + Native Messaging host wrapper + Rust OS tools
 install -D -m 0755 "${CACHE_DIR}/nym-browser" "${ROOTFS}/usr/local/bin/nym-browser"
+install -D -m 0755 "${CACHE_DIR}/nym-status"  "${ROOTFS}/usr/local/bin/nym-status"
+install -D -m 0755 "${CACHE_DIR}/nym-cli"     "${ROOTFS}/usr/local/bin/nym-tools"
+ln -sfn /usr/local/bin/nym-tools "${ROOTFS}/usr/local/bin/nym-target"
 mkdir -p "${ROOTFS}/usr/local/libexec"
 cat > "${ROOTFS}/usr/local/libexec/nymrt-browser-host" <<'EOF'
 #!/usr/bin/env bash

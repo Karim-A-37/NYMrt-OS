@@ -67,6 +67,8 @@ REQUIRED_FILES = [
     "packages/06-wireless-hardware.list",
     "packages/07-reverse-pwn.list",
     "rootfs-overlay/etc/default/zramswap",
+    "rootfs-overlay/etc/default/earlyoom",
+    "rootfs-overlay/etc/systemd/system.conf.d/99-nymrt.conf",
     "rootfs-overlay/etc/sysctl.d/99-nymrt.conf",
     "rootfs-overlay/etc/sudoers.d/nymrt",
     "rootfs-overlay/etc/nymrt/masked-services.list",
@@ -77,11 +79,10 @@ REQUIRED_FILES = [
     "rootfs-overlay/etc/skel/.config/gtk-3.0/settings.ini",
     "rootfs-overlay/etc/skel/.config/i3/config",
     "rootfs-overlay/etc/skel/.config/i3blocks/config",
-    "rootfs-overlay/etc/skel/.config/i3blocks/scripts/target.sh",
-    "rootfs-overlay/etc/skel/.config/i3blocks/scripts/vpn.sh",
-    "rootfs-overlay/etc/skel/.config/i3blocks/scripts/ip.sh",
-    "rootfs-overlay/etc/skel/.config/i3blocks/scripts/cpu.sh",
-    "rootfs-overlay/etc/skel/.config/i3blocks/scripts/mem.sh",
+    "rust-tools/nym-status/Cargo.toml",
+    "rust-tools/nym-status/src/main.rs",
+    "rust-tools/nym-cli/Cargo.toml",
+    "rust-tools/nym-cli/src/main.rs",
     "rootfs-overlay/etc/skel/.config/rofi/config.rasi",
     "rootfs-overlay/etc/skel/.config/xfce4/terminal/terminalrc",
     "rootfs-overlay/etc/skel/.zshrc",
@@ -90,8 +91,6 @@ REQUIRED_FILES = [
     "rootfs-overlay/etc/firefox-esr/policies/policies.json",
     "rootfs-overlay/usr/local/bin/nym-svc",
     "rootfs-overlay/usr/local/bin/nym-opsec",
-    "rootfs-overlay/usr/local/bin/nym-target",
-    "rootfs-overlay/usr/local/bin/nym-tools",
     "rootfs-overlay/usr/local/bin/nym-menu",
     "rootfs-overlay/usr/local/bin/nym-cheatsheet",
     "rootfs-overlay/usr/local/bin/nym-install",
@@ -261,11 +260,14 @@ def main() -> int:
             if key not in wtext:
                 errors.append(f"Workflow missing required section '{key}'")
 
-    # 10. Verify ISO9660 >4GB support in Stage 07
+    # 10. Verify ISO9660 >4GB support in Stage 07 (xorriso native mode!)
     iso_script = REPO_ROOT / "scripts/07-build-iso.sh"
     if iso_script.is_file():
-        if "-iso-level 3" not in iso_script.read_text(encoding="utf-8"):
-            errors.append("scripts/07-build-iso.sh missing '-iso-level 3' for >4GB squashfs support")
+        iso_txt = iso_script.read_text(encoding="utf-8")
+        if "-compliance iso_9660_level=3" not in iso_txt:
+            errors.append("scripts/07-build-iso.sh missing '-compliance iso_9660_level=3'")
+        if "-iso-level 3" in iso_txt:
+            errors.append("scripts/07-build-iso.sh uses invalid xorriso native flag '-iso-level 3'")
 
     # 11. Verify NYMrt Browser search engine catalog (>= 45 engines, valid templates)
     eng_file = REPO_ROOT / "browser/extension/data/engines.json"

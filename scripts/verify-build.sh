@@ -30,7 +30,7 @@ check "Rootfs exists" test -d "${ROOTFS}"
 check "Kernel vmlinuz exists in rootfs/boot" bash -c "compgen -G '${ROOTFS}/boot/vmlinuz-*' >/dev/null"
 check "Initrd exists in rootfs/boot" bash -c "compgen -G '${ROOTFS}/boot/initrd.img-*' >/dev/null"
 
-for helper in nym-svc nym-opsec nym-target nym-tools nym-menu nym-cheatsheet nym-install; do
+for helper in nym-svc nym-opsec nym-menu nym-cheatsheet nym-install; do
   check "Helper executable: ${helper}" test -x "${ROOTFS}/usr/local/bin/${helper}"
 done
 
@@ -39,6 +39,11 @@ check "policy-rc.d removed" test ! -f "${ROOTFS}/usr/sbin/policy-rc.d"
 check "zramswap config present" test -f "${ROOTFS}/etc/default/zramswap"
 check "sysctl tuning present" test -f "${ROOTFS}/etc/sysctl.d/99-nymrt.conf"
 check "NYMrt Browser binary executable" test -x "${ROOTFS}/usr/local/bin/nym-browser"
+check "Rust nym-status executable" test -x "${ROOTFS}/usr/local/bin/nym-status"
+check "Rust nym-tools executable" test -x "${ROOTFS}/usr/local/bin/nym-tools"
+check "Rust nym-target symlink" test -L "${ROOTFS}/usr/local/bin/nym-target"
+check "earlyoom config present" test -f "${ROOTFS}/etc/default/earlyoom"
+check "systemd timeout config present" test -f "${ROOTFS}/etc/systemd/system.conf.d/99-nymrt.conf"
 check "NYMrt Browser Firefox config" test -f "${ROOTFS}/usr/lib/firefox-esr/nymrt.cfg"
 check "NYMrt Browser extension XPI" test -f "${ROOTFS}/usr/lib/firefox-esr/distribution/extensions/nymrt-rt@nymrt.os.xpi"
 

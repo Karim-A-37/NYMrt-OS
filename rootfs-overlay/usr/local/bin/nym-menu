@@ -5,6 +5,7 @@ set -euo pipefail
 
 entries=(
   "Launch Burp Suite Community"
+  "Launch Caido Proxy (:8080, Rust)"
   "Launch Ghidra"
   "Launch Wireshark"
   "Launch Metasploit Console"
@@ -22,6 +23,7 @@ choice="$(printf '%s\n' "${entries[@]}" | rofi -dmenu -i -p "NYMrt")" || exit 0
 
 case "${choice}" in
   "Launch Burp Suite Community") exec burpsuite ;;
+  "Launch Caido Proxy (:8080, Rust)") exec xfce4-terminal -e "caido-cli --listen 127.0.0.1:8080" ;;
   "Launch Ghidra")               exec /usr/local/bin/ghidra ;;
   "Launch Wireshark")            exec wireshark ;;
   "Launch Metasploit Console") exec xfce4-terminal -e "msfconsole -q" ;;

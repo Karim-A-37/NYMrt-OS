@@ -1,0 +1,2 @@
+# NYMrt OS — Anti-freeze OOM guardian (protects desktop & shell on 5 GB RAM VM)
+EARLYOOM_ARGS="-r 60 -m 5 -s 10 --avoid '(^|/)(systemd|i3|Xorg|lightdm|xfce4-terminal|tmux|sshd)$' --prefer '(^|/)(java|firefox-esr|Web Content|Isolated Web Co|nuclei|hashcat)$'"

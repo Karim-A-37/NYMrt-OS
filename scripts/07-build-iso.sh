@@ -54,7 +54,7 @@ menuentry "${OS_NAME} Live (Safe Graphics / nomodeset)" {
 EOF
 
 log_step "Generating hybrid BIOS+UEFI ISO (${OUT_DIR}/${OS_NAME}.iso)"
-grub-mkrescue -o "${OUT_DIR}/${OS_NAME}.iso" "${ISO_WORK}" -- -volid "${OS_NAME}" -iso-level 3
+grub-mkrescue -o "${OUT_DIR}/${OS_NAME}.iso" "${ISO_WORK}" -- -volid "${OS_NAME}" -compliance iso_9660_level=3
 
 (
   cd "${OUT_DIR}"

@@ -22,7 +22,6 @@ rsync -a "${OVERLAY}/" "${ROOTFS}/"
 # Enforce strict permissions
 chmod 0440 "${ROOTFS}/etc/sudoers.d/nymrt"
 chmod 0755 "${ROOTFS}/usr/local/bin/nym-"*
-chmod 0755 "${ROOTFS}/etc/skel/.config/i3blocks/scripts/"*.sh
 
 mount_chroot "${ROOTFS}"
 register_chroot_cleanup "${ROOTFS}"
@@ -68,7 +67,7 @@ run_in_chroot "${ROOTFS}" env OS_USER="${OS_USER}" OS_PASS="${OS_PASS}" bash -c 
 log_info "Masking non-essential & heavy pentest background services"
 run_in_chroot "${ROOTFS}" bash -c '
   set -euo pipefail
-  systemctl enable lightdm.service NetworkManager.service open-vm-tools.service zramswap.service >/dev/null 2>&1 || true
+  systemctl enable lightdm.service NetworkManager.service open-vm-tools.service zramswap.service earlyoom.service >/dev/null 2>&1 || true
 
   if [[ -f /etc/nymrt/masked-services.list ]]; then
     while IFS= read -r svc; do

@@ -15,6 +15,7 @@ tzdata
 kbd
 console-setup
 zram-tools
+earlyoom
 initramfs-tools
 live-boot
 zstd

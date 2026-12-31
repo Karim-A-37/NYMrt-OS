@@ -147,9 +147,41 @@ WRAP
     echo "[WARN] Ghidra download failed"
   fi
 
-  echo "[7/7] Installing GEF for GDB & cleaning caches..."
+  echo "[7/7] Installing GEF for GDB, Rust Red Team binaries & cleaning caches..."
   mkdir -p /opt/gef
   curl -fsSL -o /opt/gef/gef.py https://gef.blah.cat/py || echo "[WARN] GEF download failed"
+
+  # Rust Red Team binaries (fast, low-RAM, prebuilt x86_64 releases)
+  FEROX_URL="$(curl -fsSL https://api.github.com/repos/epi052/feroxbuster/releases/latest | grep -oE "https://[^\"]+x86_64-linux-feroxbuster\.zip" | head -n1 || true)"
+  if [[ -n "$FEROX_URL" ]] && curl -fsSL -o /tmp/ferox.zip "$FEROX_URL"; then
+    unzip -qo /tmp/ferox.zip -d /tmp/ferox && install -m 0755 /tmp/ferox/feroxbuster /usr/local/bin/feroxbuster || true
+  else
+    echo "[WARN] feroxbuster prebuilt download skipped"
+  fi
+
+  RSCAN_URL="$(curl -fsSL https://api.github.com/repos/bee-san/RustScan/releases/latest | grep -oE "https://[^\"]+x86_64-linux-rustscan\.(zip|tar\.gz)" | head -n1 || true)"
+  if [[ -n "$RSCAN_URL" ]] && curl -fsSL -o /tmp/rscan.pkg "$RSCAN_URL"; then
+    mkdir -p /tmp/rscan
+    if [[ "$RSCAN_URL" == *.zip ]]; then
+      unzip -qo /tmp/rscan.pkg -d /tmp/rscan || true
+    else
+      tar -xf /tmp/rscan.pkg -C /tmp/rscan || true
+    fi
+    RSCAN_BIN="$(find /tmp/rscan -type f -name rustscan | head -n1 || true)"
+    [[ -n "$RSCAN_BIN" ]] && install -m 0755 "$RSCAN_BIN" /usr/local/bin/rustscan || true
+  else
+    echo "[WARN] rustscan prebuilt download skipped"
+  fi
+
+  CAIDO_URL="$(curl -fsSL https://caido.download/releases/latest | grep -oE "https://[^\"]+caido-cli-[^\"]+linux-x86_64\.tar\.gz" | head -n1 || true)"
+  if [[ -n "$CAIDO_URL" ]] && curl -fsSL -o /tmp/caido.tar.gz "$CAIDO_URL"; then
+    mkdir -p /tmp/caido && tar -xf /tmp/caido.tar.gz -C /tmp/caido || true
+    CAIDO_BIN="$(find /tmp/caido -type f -name caido-cli | head -n1 || true)"
+    [[ -n "$CAIDO_BIN" ]] && install -m 0755 "$CAIDO_BIN" /usr/local/bin/caido-cli || true
+  else
+    echo "[WARN] caido-cli prebuilt download skipped"
+  fi
+
   rm -rf /root/.cache /tmp/*
 '
 

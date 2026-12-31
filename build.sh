@@ -49,8 +49,7 @@ chmod +x "${REPO_ROOT}/build.sh" \
          "${REPO_ROOT}/kernel/"*.sh \
          "${REPO_ROOT}/browser/"*.sh \
          "${REPO_ROOT}/scripts/"*.sh \
-         "${REPO_ROOT}/rootfs-overlay/usr/local/bin/nym-"* \
-         "${REPO_ROOT}/rootfs-overlay/etc/skel/.config/i3blocks/scripts/"*.sh
+         "${REPO_ROOT}/rootfs-overlay/usr/local/bin/nym-"*
 
 if [[ "${CLEAN}" -eq 1 ]]; then
   log_step "Cleaning build/rootfs and output/"

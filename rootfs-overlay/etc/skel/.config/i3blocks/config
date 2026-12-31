@@ -1,6 +1,6 @@
-# NYMrt OS — i3blocks status bar configuration
+# NYMrt OS — i3blocks status bar configuration (powered by zero-dep Rust nym-status)
 
-command=~/.config/i3blocks/scripts/$BLOCK_NAME.sh
+command=/usr/local/bin/nym-status $BLOCK_NAME
 separator=true
 separator_block_width=14
 markup=none

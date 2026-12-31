@@ -9,7 +9,8 @@ NYMrt replaces Kali Linux's heavy defaults with a **Debian Minimal (`trixie`)** 
 ## Why NYMrt Is Faster Than Kali on a 5 GB / 2 vCPU VM
 
 - **Custom VMware Kernel (`kernel/nymrt-vmware.config`)**: `CONFIG_PREEMPT=y`, `CONFIG_HZ_1000=y`, `TCP_CONG_BBR`, built-in `vmxnet3`, `pvscsi`, `vmwgfx`, `vmware_balloon`, `vmci`, `zram` (`lz4`), `zstd`, and bare-metal GPU/debug bloat stripped. Wireless USB injection, serial, Bluetooth, and `nftables`/`WireGuard` stay compiled as on-demand modules (`=m`).
-- **Low Idle Footprint**: i3wm + i3blocks + Rofi + pure-X11 `xfce4-terminal` (zero OpenGL/compositor lag), GTK animations disabled, and heavy services (`postgresql`, `tor`, `ssh`, `bluetooth`, `cups`, `avahi-daemon`, `ModemManager`) masked at boot.
+- **Low Idle Footprint & Anti-Crash Protection**: i3wm + compiled Rust **`nym-status`** bar + Rofi + pure-X11 `xfce4-terminal` (zero OpenGL/compositor lag), GTK animations disabled, **`earlyoom`** protecting desktop/shell processes from OOM freezes, fast 10s `systemd` timeouts, and heavy services masked at boot.
+- **Rust Red Team & Shell Suite**: Compiled zero-dependency Rust **`nym-browser`**, **`nym-status`**, **`nym-tools`**, and **`nym-target`**, plus **`rustscan`**, **`feroxbuster`**, **`caido-cli`**, **`rg`**, **`fd`**, **`bat`**, **`eza`**, and **`zoxide`**.
 - **Full Offline Tooling**: Network/Recon, Web, Active Directory, Exploitation/Cracking, Wireless/Hardware, and Reverse Engineering/Pwn (including Metasploit Framework, Burp Suite Community pinned to `-Xmx1536m`, Ghidra pinned to `-Xmx2G`, GEF, Exploit-DB, Responder, PEASS-ng, Ligolo-ng, Chisel, SecLists, and `rockyou.txt`).
 - **Zero Windows Installs Required**: Build cleanly in **GitHub Actions** (or inside a Debian VMware builder VM sharing this folder). Nothing is ever installed on your Windows host.
 

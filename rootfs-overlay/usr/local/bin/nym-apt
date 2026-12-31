@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# nym-apt — Install or search Kali rolling Red Team tools without disturbing Debian base
+
+set -euo pipefail
+
+cmd="${1:-help}"
+shift || true
+
+case "${cmd}" in
+  install)
+    [[ $# -ge 1 ]] || { echo "Usage: sudo nym-apt install <pkg> [pkg...]" >&2; exit 1; }
+    sudo apt-get update -qq
+    sudo apt-get install -y --no-install-recommends -t kali-rolling "$@"
+    ;;
+  search)
+    [[ $# -ge 1 ]] || { echo "Usage: nym-apt search <keyword>" >&2; exit 1; }
+    apt-cache search "$@"
+    ;;
+  update)
+    sudo apt-get update
+    ;;
+  *)
+    cat <<'EOF'
+Usage: nym-apt <install|search|update> [args...]
+
+Examples:
+  sudo nym-apt install sliver-client bloodhound
+  nym-apt search active directory
+  sudo nym-apt update
+EOF
+    ;;
+esac

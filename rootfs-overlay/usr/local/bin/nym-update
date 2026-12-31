@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# nym-update — Live in-place updater for NYMrt OS (no full VMDK re-download needed)
+
+set -euo pipefail
+
+REPO_TAR="https://github.com/Karim-A-37/NYMrt-OS/archive/refs/heads/main.tar.gz"
+TMP_DIR="$(mktemp -d /tmp/nym-update-XXXXXX)"
+trap 'rm -rf "${TMP_DIR}"' EXIT
+
+echo "[*] Downloading latest NYMrt OS overlay & automation scripts from GitHub..."
+curl -fsSL "${REPO_TAR}" | tar -xz -C "${TMP_DIR}"
+SRC="${TMP_DIR}/NYMrt-OS-main"
+
+[[ -d "${SRC}/rootfs-overlay" ]] || { echo "[ERR] Unexpected archive layout." >&2; exit 1; }
+
+echo "[*] Applying system overlay (helpers, automation, desktop theme, wallpapers)..."
+sudo rsync -a "${SRC}/rootfs-overlay/" /
+sudo find /usr/local/bin -maxdepth 1 -type f -name 'nym-*' -exec chmod 0755 {} +
+sudo find /opt/nymrt/automation -type f -name '*.sh' -exec chmod 0755 {} + 2>/dev/null || true
+
+if [[ -f "${SRC}/browser/data/engines.json" ]]; then
+  sudo mkdir -p /opt/nymrt/browser
+  sudo cp -f "${SRC}/browser/data/engines.json" /opt/nymrt/browser/engines.json
+fi
+if [[ -f "${SRC}/browser/native-ui/startpage.html" ]]; then
+  sudo cp -f "${SRC}/browser/native-ui/startpage.html" /opt/nymrt/browser/startpage.html
+fi
+
+if command -v rsvg-convert >/dev/null 2>&1; then
+  [[ -f /usr/share/backgrounds/nymrt-wallpaper.svg ]] && sudo rsvg-convert -w 1920 -h 1080 /usr/share/backgrounds/nymrt-wallpaper.svg -o /usr/share/backgrounds/nymrt-wallpaper.png || true
+  [[ -f /usr/share/pixmaps/nymrt-avatar.svg ]] && sudo rsvg-convert -w 256 -h 256 /usr/share/pixmaps/nymrt-avatar.svg -o /usr/share/pixmaps/nymrt-avatar.png || true
+fi
+
+if [[ -d "${HOME}" ]]; then
+  cp -a /etc/skel/.config/xfce4/xfconf/. "${HOME}/.config/xfce4/xfconf/" 2>/dev/null || true
+  cp -a /etc/skel/.config/gtk-3.0/. "${HOME}/.config/gtk-3.0/" 2>/dev/null || true
+  cp -a /etc/skel/Desktop/. "${HOME}/Desktop/" 2>/dev/null || true
+  ln -sfn /opt/nymrt/automation "${HOME}/automation"
+fi
+
+echo "[OK] NYMrt OS live update complete! Log out and back in to reload desktop changes."

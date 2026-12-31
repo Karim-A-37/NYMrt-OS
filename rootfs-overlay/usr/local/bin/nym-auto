@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# nym-auto — Interactive CLI & Rofi launcher for NYMrt's 12 Red Team automation scripts
+
+set -euo pipefail
+
+AUTO_DIR="/opt/nymrt/automation"
+
+if [[ ! -d "${AUTO_DIR}" ]]; then
+  echo "Automation directory missing: ${AUTO_DIR}" >&2
+  exit 1
+fi
+
+if [[ "${1:-}" == "--list" ]]; then
+  ls -1 "${AUTO_DIR}"/*.sh | xargs -n1 basename
+  exit 0
+fi
+
+if [[ "${1:-}" == "--docs" ]]; then
+  cat "${AUTO_DIR}/README.md"
+  exit 0
+fi
+
+if command -v rofi >/dev/null 2>&1 && [[ -n "${DISPLAY:-}" ]] && [[ "${1:-}" != "--cli" ]]; then
+  items=("README (How to use scripts)")
+  while IFS= read -r f; do
+    items+=("$(basename "$f")")
+  done < <(ls -1 "${AUTO_DIR}"/*.sh)
+
+  choice="$(printf '%s\n' "${items[@]}" | rofi -dmenu -i -p "NYMrt Automation")" || exit 0
+  if [[ "${choice}" == README* ]]; then
+    exec xfce4-terminal --title="NYMrt Automation Docs" -e "sh -c 'less ${AUTO_DIR}/README.md'"
+  fi
+  exec xfce4-terminal --title="NYMrt: ${choice}" -e "sh -c '${AUTO_DIR}/${choice} --help; echo; read -r -p \"Enter args (or Ctrl+C to quit): \" args; ${AUTO_DIR}/${choice} \$args; echo; read -r -p \"Press Enter to close...\" _'"
+else
+  echo "=== NYMrt Automation Scripts (${AUTO_DIR}) ==="
+  ls -1 "${AUTO_DIR}"/*.sh | xargs -n1 basename
+  echo
+  echo "Docs: cat ${AUTO_DIR}/README.md"
+fi

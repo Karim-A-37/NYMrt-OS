@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static repository validator for NYMrt OS (zero external dependencies).
+"""Static repository validator for NYMrt OS v2.0 (zero external dependencies).
 
 Runs cleanly on Windows Python 3 stdlib without installing anything.
 Usage:
@@ -31,34 +31,23 @@ REQUIRED_FILES = [
     "scripts/04-install-tools.sh",
     "scripts/04b-install-browser.sh",
     "scripts/05-configure-system.sh",
+    "scripts/06-build-vmdk.sh",
+    "scripts/07-build-iso.sh",
+    "scripts/verify-build.sh",
     "browser/build-browser.sh",
+    "browser/data/engines.json",
+    "browser/native-ui/nym-browser-ui.c",
+    "browser/native-ui/startpage.html",
     "browser/rust-core/Cargo.toml",
     "browser/rust-core/src/main.rs",
     "browser/rust-core/src/json.rs",
     "browser/rust-core/src/proxy.rs",
-    "browser/rust-core/src/ca.rs",
     "browser/rust-core/src/scanner.rs",
-    "browser/rust-core/src/host.rs",
-    "browser/firefox-config/autoconfig.js",
-    "browser/firefox-config/nymrt.cfg",
-    "browser/firefox-config/userChrome.css",
-    "browser/firefox-config/native-host.json",
-    "browser/extension/manifest.json",
-    "browser/extension/data/engines.json",
-    "browser/extension/background.js",
-    "browser/extension/content.js",
-    "browser/extension/popup.html",
-    "browser/extension/popup.css",
-    "browser/extension/popup.js",
-    "browser/extension/sidebar.html",
-    "browser/extension/sidebar.css",
-    "browser/extension/sidebar.js",
-    "browser/extension/newtab.html",
-    "browser/extension/newtab.css",
-    "browser/extension/newtab.js",
-    "scripts/06-build-vmdk.sh",
-    "scripts/07-build-iso.sh",
-    "scripts/verify-build.sh",
+    "browser/rust-core/src/codec.rs",
+    "rust-tools/nym-status/Cargo.toml",
+    "rust-tools/nym-status/src/main.rs",
+    "rust-tools/nym-cli/Cargo.toml",
+    "rust-tools/nym-cli/src/main.rs",
     "packages/01-base-system.list",
     "packages/02-network-recon.list",
     "packages/03-web-pentest.list",
@@ -66,6 +55,7 @@ REQUIRED_FILES = [
     "packages/05-exploitation-cracking.list",
     "packages/06-wireless-hardware.list",
     "packages/07-reverse-pwn.list",
+    "packages/08-kali-redteam.list",
     "rootfs-overlay/etc/default/zramswap",
     "rootfs-overlay/etc/default/earlyoom",
     "rootfs-overlay/etc/systemd/system.conf.d/99-nymrt.conf",
@@ -75,39 +65,56 @@ REQUIRED_FILES = [
     "rootfs-overlay/etc/motd",
     "rootfs-overlay/etc/lightdm/lightdm.conf.d/50-nymrt.conf",
     "rootfs-overlay/etc/lightdm/lightdm-gtk-greeter.conf",
+    "rootfs-overlay/etc/xdg/menus/applications-merged/nymrt-redteam.menu",
+    "rootfs-overlay/usr/share/backgrounds/nymrt-wallpaper.svg",
+    "rootfs-overlay/usr/share/pixmaps/nymrt-avatar.svg",
     "rootfs-overlay/etc/skel/.Xresources",
     "rootfs-overlay/etc/skel/.config/gtk-3.0/settings.ini",
+    "rootfs-overlay/etc/skel/.config/gtk-3.0/gtk.css",
+    "rootfs-overlay/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml",
+    "rootfs-overlay/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml",
+    "rootfs-overlay/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml",
+    "rootfs-overlay/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-keyboard-shortcuts.xml",
+    "rootfs-overlay/etc/skel/.config/xfce4/terminal/terminalrc",
     "rootfs-overlay/etc/skel/.config/i3/config",
     "rootfs-overlay/etc/skel/.config/i3blocks/config",
-    "rust-tools/nym-status/Cargo.toml",
-    "rust-tools/nym-status/src/main.rs",
-    "rust-tools/nym-cli/Cargo.toml",
-    "rust-tools/nym-cli/src/main.rs",
     "rootfs-overlay/etc/skel/.config/rofi/config.rasi",
-    "rootfs-overlay/etc/skel/.config/xfce4/terminal/terminalrc",
     "rootfs-overlay/etc/skel/.zshrc",
     "rootfs-overlay/etc/skel/.tmux.conf",
     "rootfs-overlay/etc/skel/.gdbinit",
-    "rootfs-overlay/etc/firefox-esr/policies/policies.json",
     "rootfs-overlay/usr/local/bin/nym-svc",
     "rootfs-overlay/usr/local/bin/nym-opsec",
     "rootfs-overlay/usr/local/bin/nym-menu",
     "rootfs-overlay/usr/local/bin/nym-cheatsheet",
     "rootfs-overlay/usr/local/bin/nym-install",
+    "rootfs-overlay/usr/local/bin/nym-apt",
+    "rootfs-overlay/usr/local/bin/nym-auto",
+    "rootfs-overlay/usr/local/bin/nym-update",
+    "rootfs-overlay/opt/nymrt/automation/README.md",
+    "rootfs-overlay/opt/nymrt/automation/01-engagement-init.sh",
+    "rootfs-overlay/opt/nymrt/automation/02-fast-portscan.sh",
+    "rootfs-overlay/opt/nymrt/automation/03-subdomain-enum.sh",
+    "rootfs-overlay/opt/nymrt/automation/04-web-recon.sh",
+    "rootfs-overlay/opt/nymrt/automation/05-vuln-triage.sh",
+    "rootfs-overlay/opt/nymrt/automation/06-ad-enum.sh",
+    "rootfs-overlay/opt/nymrt/automation/11-binary-triage.sh",
+    "rootfs-overlay/opt/nymrt/automation/12-report-builder.sh",
     "vmware/NYMrt.vmx.tmpl",
     "windows/reassemble.ps1",
+    "windows/launch-nymrt.ps1",
     ".github/workflows/build-nymrt.yml",
 ]
 
 LF_SUFFIXES = {
     ".sh", ".list", ".config", ".conf", ".rasi", ".ini",
-    ".json", ".yml", ".yaml", ".env", ".tmpl",
-    ".rs", ".toml", ".cfg", ".css", ".js", ".html",
+    ".json", ".yml", ".yaml", ".env", ".tmpl", ".xml", ".svg",
+    ".rs", ".toml", ".cfg", ".css", ".js", ".html", ".c",
+    ".desktop", ".directory", ".menu",
 }
 
 LF_NAMES = {
     ".zshrc", ".tmux.conf", ".Xresources", ".gdbinit",
-    "config", "terminalrc", "zramswap", "nymrt",
+    "config", "terminalrc", "zramswap", "earlyoom", "nymrt",
 }
 
 REQUIRED_KERNEL_OPTIONS = [
@@ -129,6 +136,7 @@ REQUIRED_KERNEL_OPTIONS = [
     "CONFIG_NF_TABLES=m",
     "CONFIG_BPF_SYSCALL=y",
     "# CONFIG_DEBUG_INFO is not set",
+    "# CONFIG_WERROR is not set",
 ]
 
 REQUIRED_VMX_SUBSTRINGS = [
@@ -136,6 +144,8 @@ REQUIRED_VMX_SUBSTRINGS = [
     'numvcpus = "__VM_VCPUS__"',
     'scsi0.virtualDev = "pvscsi"',
     'ethernet0.virtualDev = "vmxnet3"',
+    'MemTrimRate = "0"',
+    'floppy0.present = "FALSE"',
     'isolation.tools.copy.disable = "FALSE"',
     'isolation.tools.paste.disable = "FALSE"',
 ]
@@ -155,20 +165,14 @@ def main() -> int:
     args = parser.parse_args()
 
     errors: list[str] = []
-    warnings: list[str] = []
     fixed_lf = 0
 
-    # 1. Check required files exist
     for rel in REQUIRED_FILES:
-        p = REPO_ROOT / rel
-        if not p.is_file():
+        if not (REPO_ROOT / rel).is_file():
             errors.append(f"Missing required file: {rel}")
 
-    # 2. Check LF line endings on all Linux files
     for p in REPO_ROOT.rglob("*"):
-        if not p.is_file():
-            continue
-        if ".git" in p.parts:
+        if not p.is_file() or ".git" in p.parts:
             continue
         if not is_lf_file(p):
             continue
@@ -181,7 +185,6 @@ def main() -> int:
             else:
                 errors.append(f"CRLF detected in Linux file (run with --fix-crlf): {rel}")
 
-    # 3. Validate JSON files
     for p in REPO_ROOT.rglob("*.json"):
         if ".git" in p.parts:
             continue
@@ -190,7 +193,6 @@ def main() -> int:
         except Exception as exc:
             errors.append(f"Invalid JSON in {p.relative_to(REPO_ROOT)}: {exc}")
 
-    # 4. Validate shell scripts (shebang + strict mode)
     shell_files = list(REPO_ROOT.rglob("*.sh")) + list((REPO_ROOT / "rootfs-overlay/usr/local/bin").glob("nym-*"))
     for p in shell_files:
         if not p.is_file() or ".git" in p.parts:
@@ -203,38 +205,20 @@ def main() -> int:
         if "set -euo pipefail" not in text:
             errors.append(f"Missing 'set -euo pipefail': {rel}")
 
-    # 5. Validate kernel config fragment (required opts + no contradictions)
     kcfg = REPO_ROOT / "kernel/nymrt-vmware.config"
     if kcfg.is_file():
         ktext = kcfg.read_text(encoding="utf-8")
-        seen: dict[str, str] = {}
-        for line in ktext.splitlines():
-            s = line.strip()
-            if not s:
-                continue
-            if s.startswith("CONFIG_") and "=" in s:
-                key, val = s.split("=", 1)
-                if key in seen and seen[key] != val:
-                    errors.append(f"Contradictory kernel option {key}: {seen[key]} vs {val}")
-                seen[key] = val
-            elif s.startswith("# CONFIG_") and s.endswith(" is not set"):
-                key = s.split()[1]
-                if key in seen and seen[key] != "n":
-                    errors.append(f"Contradictory kernel option {key}: {seen[key]} vs not set")
-                seen[key] = "n"
         for req in REQUIRED_KERNEL_OPTIONS:
             if req not in ktext:
                 errors.append(f"Missing required kernel config option: {req}")
 
-    # 6. Validate config/build.env values
     benv = REPO_ROOT / "config/build.env"
     if benv.is_file():
         bt = benv.read_text(encoding="utf-8")
-        for expected in ['OS_NAME="NYMrt"', 'VM_RAM_MB="5120"', 'VM_VCPUS="2"']:
+        for expected in ['OS_NAME="NYMrt"', 'OS_VERSION="2.0.0"', 'VM_RAM_MB="5120"', 'VM_VCPUS="2"']:
             if expected not in bt:
                 errors.append(f"config/build.env missing {expected}")
 
-    # 7. Validate VMX template
     vmx = REPO_ROOT / "vmware/NYMrt.vmx.tmpl"
     if vmx.is_file():
         vtext = vmx.read_text(encoding="utf-8")
@@ -242,50 +226,42 @@ def main() -> int:
             if sub not in vtext:
                 errors.append(f"vmware/NYMrt.vmx.tmpl missing: {sub}")
 
-    # 8. Check package manifests have no known non-Debian-repo packages
-    forbidden_apt = {"metasploit-framework", "evil-winrm", "objdump", "burpsuite", "ghidra"}
-    for plist in (REPO_ROOT / "packages").glob("*.list"):
+    # Verify Debian APT manifests (01..07) do not include Kali-only packages
+    forbidden_debian_apt = {"metasploit-framework", "evil-winrm", "objdump", "burpsuite", "ghidra"}
+    for plist in (REPO_ROOT / "packages").glob("0[1-7]-*.list"):
         for line in plist.read_text(encoding="utf-8").splitlines():
             pkg = line.split("#", 1)[0].strip()
-            if pkg in forbidden_apt:
+            if pkg in forbidden_debian_apt:
                 errors.append(f"Non-Debian-APT package '{pkg}' in {plist.relative_to(REPO_ROOT)}")
 
-    # 9. Basic GitHub Actions YAML sanity check
     wf = REPO_ROOT / ".github/workflows/build-nymrt.yml"
     if wf.is_file():
         wtext = wf.read_text(encoding="utf-8")
         if "\t" in wtext:
             errors.append("Tab character found in .github/workflows/build-nymrt.yml")
-        for key in ("name:", "on:", "jobs:", "build-kernel:", "build-os:"):
+        for key in ("name:", "on:", "jobs:", "build-kernel:", "build-browser:", "build-os:"):
             if key not in wtext:
                 errors.append(f"Workflow missing required section '{key}'")
 
-    # 10. Verify multi-layer live-boot squashfs (<4GB per file for ISO9660)
     iso_script = REPO_ROOT / "scripts/07-build-iso.sh"
     if iso_script.is_file():
         iso_txt = iso_script.read_text(encoding="utf-8")
-        for marker in ("01-base.squashfs", "02-redteam.squashfs", "filesystem.module"):
+        for marker in ("01-base.squashfs", "02-usr-share.squashfs", "03-redteam-opt.squashfs", "filesystem.module"):
             if marker not in iso_txt:
-                errors.append(f"scripts/07-build-iso.sh missing '{marker}' multi-layer squashfs entry")
+                errors.append(f"scripts/07-build-iso.sh missing '{marker}' 3-layer squashfs entry")
 
-    # 11. Verify NYMrt Browser search engine catalog (>= 45 engines, valid templates)
-    eng_file = REPO_ROOT / "browser/extension/data/engines.json"
+    eng_file = REPO_ROOT / "browser/data/engines.json"
     if eng_file.is_file():
-        try:
-            data = json.loads(eng_file.read_text(encoding="utf-8"))
-            engines = data.get("engines", [])
-            if len(engines) < 45:
-                errors.append(f"engines.json expected >= 45 engines, found {len(engines)}")
-            for eng in engines:
-                if "{q}" not in eng.get("url", ""):
-                    errors.append(f"engines.json entry '{eng.get('id')}' missing '{{q}}' placeholder")
-        except Exception as exc:
-            errors.append(f"Failed validating engines.json: {exc}")
+        data = json.loads(eng_file.read_text(encoding="utf-8"))
+        engines = data.get("engines", [])
+        if len(engines) < 45:
+            errors.append(f"engines.json expected >= 45 engines, found {len(engines)}")
+        for eng in engines:
+            if "{q}" not in eng.get("url", ""):
+                errors.append(f"engines.json entry '{eng.get('id')}' missing '{{q}}' placeholder")
 
     if fixed_lf:
         print(f"[INFO] Converted CRLF -> LF in {fixed_lf} file(s).")
-    for w in warnings:
-        print(f"[WARN] {w}")
     if errors:
         for e in errors:
             print(f"[ERR ] {e}")

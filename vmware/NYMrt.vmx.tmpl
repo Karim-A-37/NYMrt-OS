@@ -9,11 +9,18 @@ memsize = "__VM_RAM_MB__"
 numvcpus = "__VM_VCPUS__"
 cpuid.coresPerSocket = "__VM_VCPUS__"
 
+# Strip memory-trim & balloon overhead for maximum VM responsiveness
+MemTrimRate = "0"
+mainMem.useNamedFile = "FALSE"
+sched.mem.pshare.enable = "FALSE"
+prefvmx.minVmMemPct = "100"
+
 pciBridge0.present = "TRUE"
 pciBridge4.present = "TRUE"
 pciBridge4.virtualDev = "pcieRootPort"
 pciBridge4.functions = "8"
 
+# High-speed paravirtualized disk & network
 scsi0.present = "TRUE"
 scsi0.virtualDev = "pvscsi"
 scsi0:0.present = "TRUE"
@@ -25,19 +32,21 @@ ethernet0.virtualDev = "vmxnet3"
 ethernet0.connectionType = "nat"
 ethernet0.addressType = "generated"
 
+# Strip unused legacy hardware (floppy, parallel, serial)
+floppy0.present = "FALSE"
+serial0.present = "FALSE"
+parallel0.present = "FALSE"
+
+# Keep USB passthrough for Wi-Fi / hardware tools
 usb.present = "TRUE"
 ehci.present = "TRUE"
 usb_xhci.present = "TRUE"
-
-sound.present = "TRUE"
-sound.virtualDev = "hdaudio"
-sound.autoDetect = "TRUE"
 
 svga.autodetect = "TRUE"
 svga.graphicsMemoryKB = "262144"
 mks.enable3d = "FALSE"
 
-# VMware guest integration (clipboard, drag-and-drop, shared folders)
+# Guest integration (clipboard, drag-and-drop, shared folders)
 isolation.tools.copy.disable = "FALSE"
 isolation.tools.paste.disable = "FALSE"
 isolation.tools.dnd.disable = "FALSE"

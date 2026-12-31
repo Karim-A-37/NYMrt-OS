@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Builds NYMrt's zero-dependency Rust suite (nym-browser, nym-status, nym-cli)
-# and packages the Red Team WebExtension (.xpi).
+# Builds NYMrt's zero-dependency Rust suite (nym-browser-core, nym-status, nym-cli)
 
 set -euo pipefail
 
@@ -10,9 +9,6 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 source "${REPO_ROOT}/scripts/lib/common.sh"
 
 CACHE_DIR="${REPO_ROOT}/build/cache/browser"
-EXT_DIR="${SCRIPT_DIR}/extension"
-OUT_XPI="${CACHE_DIR}/nymrt-rt@nymrt.os.xpi"
-
 mkdir -p "${CACHE_DIR}"
 
 build_rust_bin() {
@@ -33,26 +29,6 @@ build_rust_bin() {
   log_ok "Built ${out_bin}"
 }
 
-build_rust_bin "nym-browser" "${SCRIPT_DIR}/rust-core"
-build_rust_bin "nym-status"  "${REPO_ROOT}/rust-tools/nym-status"
-build_rust_bin "nym-cli"     "${REPO_ROOT}/rust-tools/nym-cli"
-
-log_step "Packaging NYMrt Red Team WebExtension (.xpi)"
-rm -f "${OUT_XPI}"
-if command -v zip >/dev/null 2>&1; then
-  (
-    cd "${EXT_DIR}"
-    zip -r -q "${OUT_XPI}" .
-  )
-else
-  python3 -c "
-import pathlib, zipfile
-ext_dir = pathlib.Path('${EXT_DIR}')
-out_xpi = pathlib.Path('${OUT_XPI}')
-with zipfile.ZipFile(out_xpi, 'w', zipfile.ZIP_DEFLATED) as zf:
-    for p in sorted(ext_dir.rglob('*')):
-        if p.is_file():
-            zf.write(p, p.relative_to(ext_dir).as_posix())
-"
-fi
-log_ok "Packaged extension: ${OUT_XPI}"
+build_rust_bin "nym-browser-core" "${SCRIPT_DIR}/rust-core"
+build_rust_bin "nym-status"       "${REPO_ROOT}/rust-tools/nym-status"
+build_rust_bin "nym-cli"          "${REPO_ROOT}/rust-tools/nym-cli"

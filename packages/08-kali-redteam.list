@@ -1,0 +1,76 @@
+# NYMrt OS v2.0 — Kali Rolling Red Team Package Manifest
+# Installed via pinned kali-rolling APT repo (Pin-Priority: 100) so Debian trixie stays primary (900)
+# Every dependency is automatically resolved by APT.
+
+# Core Frameworks & Wordlists
+metasploit-framework
+burpsuite
+ghidra
+seclists
+wordlists
+exploitdb
+webshells
+windows-binaries
+
+# Active Directory & Internal Red Teaming
+bloodhound
+bloodhound.py
+netexec
+evil-winrm
+responder
+kerbrute
+certipy-ad
+coercer
+bloodyad
+mitm6
+smbmap
+enum4linux-ng
+mimikatz
+powersploit
+nishang
+peass
+lazagne
+
+# Recon & OSINT
+amass
+theharvester
+sublist3r
+fierce
+dnsenum
+recon-ng
+gowitness
+snmpcheck
+
+# Web Application Exploitation
+dirsearch
+wpscan
+commix
+xsser
+arjun
+jwt-tool
+nuclei
+httpx-toolkit
+katana
+dalfox
+ffuf
+gobuster
+feroxbuster
+beef-xss
+
+# Pivoting & Tunneling
+chisel
+ligolo-ng
+sshuttle
+
+# Sniffing, Spoofing & Passwords
+bettercap
+ettercap-text-only
+hashid
+patator
+rsmangler
+
+# Reverse Engineering & Forensics
+rizin
+volatility3
+checksec
+ropgadget

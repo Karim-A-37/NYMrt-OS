@@ -1,9 +1,0 @@
-{
-  "name": "nymrt_browser_host",
-  "description": "NYMrt Browser Rust Native Messaging Host",
-  "path": "/usr/local/libexec/nymrt-browser-host",
-  "type": "stdio",
-  "allowed_extensions": [
-    "nymrt-rt@nymrt.os"
-  ]
-}

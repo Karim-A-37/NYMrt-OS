@@ -1,18 +1,18 @@
-# NYMrt OS
+# NYMrt OS v2.0
 
-A lightweight, high-speed, custom Linux distribution built specifically for penetration testing inside **VMware Workstation / Player** (**5 GB RAM / 2 vCPUs**).
+A fast, clickable, custom Linux Red Teaming distribution tuned specifically for **VMware Workstation / Player** (**5 GB RAM / 2 vCPUs**).
 
-NYMrt replaces Kali Linux's heavy defaults with a **Debian Minimal (`trixie`)** base, a **custom VMware-tuned Linux 6.12 LTS kernel**, **i3wm** on X11, **zram** compressed swap, and an **eye-comfortable Catppuccin Mocha** dark theme — while still shipping the full offline pentesting suite across every domain with **zero background daemons autostarting at boot**.
+NYMrt v2.0 combines a **Debian Minimal (`trixie`)** base, a **custom VMware-tuned Linux 6.12 LTS kernel**, a **pinned `kali-rolling` APT repository** (full Red Team toolset with automatic dependency resolution), a **stripped clickable XFCE4 desktop** with modern pill-styled Rust status widgets, a **custom tactical login screen**, a **standalone native Rust + WebKit2GTK Red Team Browser**, and a ready-to-use **Automation Suite** — all with **zero background daemons autostarting at boot**.
 
 ---
 
-## Why NYMrt Is Faster Than Kali on a 5 GB / 2 vCPU VM
+## Highlights
 
-- **Custom VMware Kernel (`kernel/nymrt-vmware.config`)**: `CONFIG_PREEMPT=y`, `CONFIG_HZ_1000=y`, `TCP_CONG_BBR`, built-in `vmxnet3`, `pvscsi`, `vmwgfx`, `vmware_balloon`, `vmci`, `zram` (`lz4`), `zstd`, and bare-metal GPU/debug bloat stripped. Wireless USB injection, serial, Bluetooth, and `nftables`/`WireGuard` stay compiled as on-demand modules (`=m`).
-- **Low Idle Footprint & Anti-Crash Protection**: i3wm + compiled Rust **`nym-status`** bar + Rofi + pure-X11 `xfce4-terminal` (zero OpenGL/compositor lag), GTK animations disabled, **`earlyoom`** protecting desktop/shell processes from OOM freezes, fast 10s `systemd` timeouts, and heavy services masked at boot.
-- **Rust Red Team & Shell Suite**: Compiled zero-dependency Rust **`nym-browser`**, **`nym-status`**, **`nym-tools`**, and **`nym-target`**, plus **`rustscan`**, **`feroxbuster`**, **`caido-cli`**, **`rg`**, **`fd`**, **`bat`**, **`eza`**, and **`zoxide`**.
-- **Full Offline Tooling**: Network/Recon, Web, Active Directory, Exploitation/Cracking, Wireless/Hardware, and Reverse Engineering/Pwn (including Metasploit Framework, Burp Suite Community pinned to `-Xmx1536m`, Ghidra pinned to `-Xmx2G`, GEF, Exploit-DB, Responder, PEASS-ng, Ligolo-ng, Chisel, SecLists, and `rockyou.txt`).
-- **Zero Windows Installs Required**: Build cleanly in **GitHub Actions** (or inside a Debian VMware builder VM sharing this folder). Nothing is ever installed on your Windows host.
+- **Standalone Native Red Team Browser (`nym-browser`)**: 100% custom GTK3 + WebKit2GTK 4.1 shell backed by zero-dependency Rust (`nym-browser-core`). Zero Firefox chrome, ~150–220 MB RAM, built-in **Proxy Switcher** (`AUTO :8080`, `DIRECT`, `BURP`, `CAIDO`, `TOR`, `SOCKS`), isolated **Role Sessions** (`Admin`, `User-A`, `User-B`, `Unauth`), **Scope Lock**, **Burn Session**, built-in **Workbench Dock** (Recon & Secrets scanner, HTTP History → Copy as `curl`/`ffuf`/`sqlmap`, offline JWT/B64/URL/Hex Decoder, Cookies & DOM inspector), and **52 OSINT & world search engines** (excluding Israel) + Dork Builder & Fan-Out.
+- **Clickable Stripped XFCE4 Desktop**: Zero compositor lag, custom dark tactical NYMrt wallpaper & LightDM login screen, **Kali-style categorized Start Menu** (`01 Info Gathering` → `08 Automation Suite`), Desktop shortcuts, and clickable **Rust `nym-status --pango`** pill widgets in the top bar (click `LAN` to copy IP, `TGT` to set target, `CPU/RAM` for `btop`).
+- **Full Kali Toolset (`kali-rolling` Pinned at Priority 100)**: `packages/08-kali-redteam.list` + `sudo nym-apt install <pkg>` alongside Debian `trixie` (`900`), `rustscan`, `feroxbuster`, `caido-cli`, `bat`, `eza`, and `zoxide`.
+- **Automation Suite (`/opt/nymrt/automation` / `~/automation`)**: Ready-to-use workflow scripts with `README.md` docs and interactive launcher `nym-auto` (`Alt + a`).
+- **Anti-Crash & Live Updates**: `earlyoom` protects desktop/shell processes, fast 10s `systemd` timeouts, stripped VMware `.vmx` (`MemTrimRate=0`, `mainMem.useNamedFile=FALSE`, no legacy floppy/parallel/serial), `windows\launch-nymrt.ps1` 1-click launcher, and **`nym-update`** for fast in-place live updates.
 
 ---
 
@@ -20,81 +20,33 @@ NYMrt replaces Kali Linux's heavy defaults with a **Debian Minimal (`trixie`)** 
 
 | Setting | Value |
 | --- | --- |
-| Default User | `nymrt` (passwordless `sudo`) |
-| Default Password | `nymrt` |
-| Hostname | `nymrt` |
-| VMware Profile | `5120 MB` RAM, `2` vCPUs, `pvscsi`, `vmxnet3`, `EFI` |
-| Theme | Catppuccin Mocha (`#1e1e2e` base, `#cdd6f4` text, low eye strain) |
+| User / Password / Hostname | `nymrt` / `nymrt` / `nymrt` (passwordless `sudo`) |
+| Desktop | Clickable Stripped **XFCE4** (compositor off) + optional `i3wm` |
+| VMware Profile | `5120 MB` RAM, `2` vCPUs, `pvscsi`, `vmxnet3`, `EFI`, `50 GB` sparse disk |
 
----
+## Key Commands
 
-## Keybindings (`Mod` = Super / Windows Key)
-
-| Keybind | Action |
-| --- | --- |
-| `Mod + Return` | Open `xfce4-terminal` |
-| `Mod + d` | Rofi application launcher |
-| `Mod + p` | `nym-menu` interactive pentest hub |
-| `Mod + b` | Launch **NYMrt Browser** (`nym-browser`, Rust core + hardened Firefox ESR) |
-| `Mod + e` | Thunar file manager |
-| `Mod + 1..6` | Workspaces: `TERM`, `WEB`, `PROXY`, `EXPLOIT`, `RE`, `NOTES` |
-| `Mod + Shift + /` | Open cheat sheet |
-| `Mod + Shift + x` | Lock screen (`i3lock`) |
-| `Print` | Save screenshot to `~/Pictures/screenshots/` |
-
-## NYMrt CLI Helpers
-
+- `nym-browser` (`Alt + b`) — Standalone native Red Team Browser
+- `nym-auto` (`Alt + a`) — Launch automation scripts & docs (`~/automation/`)
+- `nym-apt install <pkg> | search <kw>` — Install/search Kali rolling tools
+- `nym-update` — Pull latest overlay, browser assets & automation scripts live from GitHub
 - `nym-svc status | start <msf-db|ssh|tor|bluetooth|http|smb> | stop <service>`
-- `nym-opsec mac <iface> | vpn <cfg> [--killswitch] | killswitch off | tor-route on|off | status`
-- `nym-target set <ip> | get | clear` (updates shell prompt & `i3blocks` bar instantly)
-- `nym-tools [list | search <term> | doctor]`
-- `nym-menu` (Rofi launcher for GUIs, services, and OpSec)
-- `nym-cheatsheet` (quick terminal reference)
-- `nym-install` (install the Live ISO to a VMware virtual disk)
+- `nym-opsec mac <iface> | vpn <cfg> [--killswitch] | tor-route on|off | status`
+- `nym-target set <ip> | get | clear` — Syncs shell prompt, top bar & browser Scope Lock
+- `nym-tools [list | search <term> | doctor]` — Instant Rust tool inventory
 
-## NYMrt Browser (`nym-browser`)
+## Windows Quick Start (Zero Installs)
 
-A dedicated Red Team browser powered by a zero-dependency compiled **Rust** native backend (`browser/rust-core/`) and a hardened, RAM-tuned **Firefox ESR** shell (`browser/firefox-config/` + `browser/extension/`):
-
-- **Smart Proxy & Pivot Switcher**: Auto-detects live `:8080` (Burp/Caido) or toggles Direct / Tor SOCKS5 `:9050` / Custom proxy with automatic NSS CA trust import.
-- **Multi-Role Containers**: 1-click isolated `Admin`, `User-A`, `User-B`, and `Unauth` tabs for side-by-side IDOR/BOLA testing.
-- **Rust Passive Recon & Audit Sidebar**: Extracts API endpoints, embedded URLs, JWTs, and token leaks; audits CSP/CORS/HSTS/Cookie flags; decodes JWTs offline; copies requests as `curl`/`ffuf`; exports straight to `~/engagements/browser/urls.txt`.
-- **Scope Guard & Burn Session**: Syncs with `nym-target`, blocks out-of-scope main-frame requests when locked, and wipes session state + rotates User-Agent in one click.
-- **52 Integrated Search Engines**: Built-in Omni-Search new tab (`@shodan`, `@censys`, `@fofa`, `@naver`, `@baidu`, `@yandex`, `@yaani`, `@seznam`, `@coccoc`, etc.), `$TARGET` Dork Builder, and Multi-Engine Fan-Out (DuckDuckGo default).
-
----
-
-## Building NYMrt (Zero Installs on Windows)
-
-### Option A: GitHub Actions Cloud Build (Recommended)
-1. Push this repository to GitHub.
-2. Open **Actions → Build NYMrt OS → Run workflow**.
-3. Choose:
-   - `profile`: `full` (offline suite) or `minimal` (fast smoke test)
-   - `kernel`: `custom` (VMware-tuned 6.12 LTS, cached) or `prebuilt` (XanMod fast build)
-   - `target`: `all` (both VMDK+VMX and ISO), `vmdk`, or `iso`
-4. Download the release files from **Releases**. If split into `.part00`, `.part01`, ..., reassemble and verify on Windows with pure PowerShell:
+1. Download `NYMrt-vmware.tar.zst*` + `SHA256SUMS` from **Releases**.
+2. Reassemble if split:
    ```powershell
-   .\windows\reassemble.ps1 -Directory "C:\path\to\downloads"
+   .\windows\reassemble.ps1 -Directory "D:\NYMrt-VM"
    ```
-5. Extract using built-in Windows `tar` (no extra tools needed):
+3. Extract using built-in Windows `tar`:
    ```powershell
-   tar -xf NYMrt-vmware.tar.zst
+   tar -xf "D:\NYMrt-VM\NYMrt-vmware.tar.zst" -C "D:\NYMrt-VM"
    ```
-   Then open `NYMrt.vmx` in VMware Workstation/Player (or extract `NYMrt-iso.tar.zst` to boot `NYMrt.iso`).
-
-### Option B: Build Inside a Debian VMware Builder VM
-Share this project folder into a Debian VMware VM and run:
-```bash
-sudo ./build.sh --profile full --kernel custom --target all
-```
-Outputs are written to `output/vmware/` (`NYMrt.vmdk`, `NYMrt.vmx`, `SHA256SUMS`) and `output/iso/` (`NYMrt.iso`, `SHA256SUMS`).
-
----
-
-## Local Static Validation (Windows)
-
-Run the zero-dependency validator using standard Python 3:
-```powershell
-python scripts/validate-repo.py --fix-crlf
-```
+4. Launch directly:
+   ```powershell
+   .\windows\launch-nymrt.ps1 -VmxPath "D:\NYMrt-VM\NYMrt.vmx"
+   ```

@@ -1,0 +1,45 @@
+<!DOCTYPE Menu PUBLIC "-//freedesktop//DTD Menu 1.0//EN"
+ "http://www.freedesktop.org/standards/menu-spec/1.0/menu.dtd">
+<Menu>
+  <Name>Applications</Name>
+  <Menu>
+    <Name>NYMrt-01-Recon</Name>
+    <Directory>nymrt-01-recon.directory</Directory>
+    <Include><Category>X-NYMrt-Recon</Category></Include>
+  </Menu>
+  <Menu>
+    <Name>NYMrt-02-Web</Name>
+    <Directory>nymrt-02-web.directory</Directory>
+    <Include><Category>X-NYMrt-Web</Category></Include>
+  </Menu>
+  <Menu>
+    <Name>NYMrt-03-AD</Name>
+    <Directory>nymrt-03-ad.directory</Directory>
+    <Include><Category>X-NYMrt-AD</Category></Include>
+  </Menu>
+  <Menu>
+    <Name>NYMrt-04-Exploit</Name>
+    <Directory>nymrt-04-exploit.directory</Directory>
+    <Include><Category>X-NYMrt-Exploit</Category></Include>
+  </Menu>
+  <Menu>
+    <Name>NYMrt-05-Passwords</Name>
+    <Directory>nymrt-05-pass.directory</Directory>
+    <Include><Category>X-NYMrt-Pass</Category></Include>
+  </Menu>
+  <Menu>
+    <Name>NYMrt-06-Wireless</Name>
+    <Directory>nymrt-06-wireless.directory</Directory>
+    <Include><Category>X-NYMrt-Wireless</Category></Include>
+  </Menu>
+  <Menu>
+    <Name>NYMrt-07-RE</Name>
+    <Directory>nymrt-07-re.directory</Directory>
+    <Include><Category>X-NYMrt-RE</Category></Include>
+  </Menu>
+  <Menu>
+    <Name>NYMrt-08-Auto</Name>
+    <Directory>nymrt-08-auto.directory</Directory>
+    <Include><Category>X-NYMrt-Auto</Category></Include>
+  </Menu>
+</Menu>

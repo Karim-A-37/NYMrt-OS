@@ -1,8 +1,8 @@
 [package]
-name = "nym-browser"
-version = "1.0.0"
+name = "nym-browser-core"
+version = "2.0.0"
 edition = "2021"
-description = "Zero-dependency Rust launcher & native messaging host for NYMrt Browser"
+description = "Zero-dependency Rust backend for NYMrt native Red Team Browser (proxy probe, scanner, offline codecs, target sync)"
 
 [profile.release]
 opt-level = 3

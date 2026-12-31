@@ -22,6 +22,8 @@ rsync -a "${OVERLAY}/" "${ROOTFS}/"
 # Enforce strict permissions
 chmod 0440 "${ROOTFS}/etc/sudoers.d/nymrt"
 find "${ROOTFS}/usr/local/bin" -maxdepth 1 -type f -name 'nym-*' -exec chmod 0755 {} +
+find "${ROOTFS}/opt/nymrt/automation" -type f -name '*.sh' -exec chmod 0755 {} + 2>/dev/null || true
+find "${ROOTFS}/etc/skel/Desktop" -type f -name '*.desktop' -exec chmod 0755 {} + 2>/dev/null || true
 
 mount_chroot "${ROOTFS}"
 register_chroot_cleanup "${ROOTFS}"
@@ -55,7 +57,14 @@ run_in_chroot "${ROOTFS}" env OS_USER="${OS_USER}" OS_PASS="${OS_PASS}" bash -c 
 
   cp -a /etc/skel/. "/home/${OS_USER}/"
   mkdir -p "/home/${OS_USER}/engagements" "/home/${OS_USER}/Pictures/screenshots"
+  ln -sfn /opt/nymrt/automation "/home/${OS_USER}/automation"
   chown -R "${OS_USER}:${OS_USER}" "/home/${OS_USER}"
+
+  # Render NYMrt tactical wallpaper & LightDM avatar SVG -> PNG
+  if command -v rsvg-convert >/dev/null 2>&1; then
+    [[ -f /usr/share/backgrounds/nymrt-wallpaper.svg ]] && rsvg-convert -w 1920 -h 1080 /usr/share/backgrounds/nymrt-wallpaper.svg -o /usr/share/backgrounds/nymrt-wallpaper.png || true
+    [[ -f /usr/share/pixmaps/nymrt-avatar.svg ]] && rsvg-convert -w 256 -h 256 /usr/share/pixmaps/nymrt-avatar.svg -o /usr/share/pixmaps/nymrt-avatar.png || true
+  fi
 
   # Non-root packet capture for Wireshark/tshark
   if [[ -x /usr/bin/dumpcap ]]; then

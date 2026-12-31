@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Terminal
+Comment=Fast X11 Terminal (Zsh + tmux)
+Exec=xfce4-terminal
+Icon=utilities-terminal
+Terminal=false
+Type=Application
+Categories=System;TerminalEmulator;

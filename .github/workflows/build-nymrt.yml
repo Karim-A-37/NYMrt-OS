@@ -93,7 +93,7 @@ jobs:
           rustc --version
           cargo --version
 
-      - name: Build NYMrt Browser (Rust core + WebExtension XPI)
+      - name: Build NYMrt Rust suite (browser core, status bar, CLI)
         run: |
           chmod +x browser/build-browser.sh scripts/*.sh
           ./browser/build-browser.sh
@@ -157,9 +157,11 @@ jobs:
           mkdir -p release-dist
           if [[ -f output/vmware/NYMrt.vmdk ]]; then
             tar --zstd -cf release-dist/NYMrt-vmware.tar.zst -C output/vmware NYMrt.vmdk NYMrt.vmx
+            rm -f output/vmware/NYMrt.vmdk
           fi
           if [[ -f output/iso/NYMrt.iso ]]; then
             tar --zstd -cf release-dist/NYMrt-iso.tar.zst -C output/iso NYMrt.iso
+            rm -f output/iso/NYMrt.iso
           fi
           cd release-dist
           sha256sum *.tar.zst > SHA256SUMS

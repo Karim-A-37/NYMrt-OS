@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=NYMrt Browser
+Comment=Dedicated Red Team Browser (Rust + WebKitGTK, 52 Search Engines)
+Exec=/usr/local/bin/nym-browser
+Icon=web-browser
+Terminal=false
+Type=Application
+Categories=Network;WebBrowser;Security;

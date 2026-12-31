@@ -49,7 +49,22 @@ feh
 lightdm
 lightdm-gtk-greeter
 
-# i3wm desktop & eye-comfort UX
+# Desktop (Clickable Stripped XFCE4 + optional i3wm) & eye-comfort UX
+xfwm4
+xfce4-panel
+xfce4-session
+xfce4-settings
+xfdesktop4
+xfce4-whiskermenu-plugin
+xfce4-genmon-plugin
+xfce4-screenshooter
+mousepad
+network-manager-gnome
+policykit-1-gnome
+librsvg2-bin
+libwebkit2gtk-4.1-0
+libgtk-3-0
+xdg-utils
 i3-wm
 i3blocks
 i3lock

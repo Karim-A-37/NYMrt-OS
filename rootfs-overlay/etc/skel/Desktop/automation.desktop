@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Automation Suite
+Comment=Ready-to-Use NYMrt Automation Scripts
+Exec=/usr/local/bin/nym-auto
+Icon=system-run
+Terminal=false
+Type=Application
+Categories=Security;

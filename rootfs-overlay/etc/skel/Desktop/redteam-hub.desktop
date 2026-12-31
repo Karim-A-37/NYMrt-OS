@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Red Team Hub
+Comment=Launch Burp, Caido, Ghidra, Metasploit, OpSec & Services
+Exec=/usr/local/bin/nym-menu
+Icon=applications-system
+Terminal=false
+Type=Application
+Categories=Security;
